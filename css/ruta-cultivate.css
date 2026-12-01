@@ -129,6 +129,11 @@
   width: 21%;
 }
 
+/* viaje de llegada: del punto opuesto de la tarjeta hasta su estación */
+.cv-sticker--viajando {
+  transition: left .9s cubic-bezier(.3, .1, .2, 1), top .9s cubic-bezier(.3, .1, .2, 1);
+}
+
 /* flotado: animacion continua, independiente del golpe */
 .cv-sticker-float {
   width: 100%;

@@ -234,16 +234,25 @@
     }, 200);
   }
 
-  function renderStickers(tarjeta) {
+  function renderStickers(tarjeta, nuevoIdx) {
     els.stickers.innerHTML = "";
     tarjeta.estaciones.forEach(function (dato, idx) {
       if (!dato) return;
       var pos = STATIONS[idx];
+      var esNuevo = idx === nuevoIdx;
 
       var anchor = document.createElement("div");
       anchor.className = "cv-sticker" + (pos.premio ? " cv-sticker--premio" : "");
-      anchor.style.left = pos.x + "%";
-      anchor.style.top = pos.y + "%";
+
+      if (esNuevo) {
+        // llega viajando desde el punto más opuesto de la tarjeta
+        anchor.style.left = (100 - pos.x) + "%";
+        anchor.style.top = (100 - pos.y) + "%";
+      } else {
+        anchor.style.left = pos.x + "%";
+        anchor.style.top = pos.y + "%";
+      }
+
       anchor.addEventListener("click", function (e) {
         e.stopPropagation();
         golpearSticker(anchor);
@@ -260,10 +269,21 @@
       flota.appendChild(img);
       anchor.appendChild(flota);
       els.stickers.appendChild(anchor);
+
+      if (esNuevo) {
+        anchor.classList.add("cv-sticker--viajando");
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            anchor.style.left = pos.x + "%";
+            anchor.style.top = pos.y + "%";
+            setTimeout(function () { anchor.classList.remove("cv-sticker--viajando"); }, 950);
+          });
+        });
+      }
     });
   }
 
-  function renderEstado(tarjeta) {
+  function renderEstado(tarjeta, nuevoIdx) {
     if (!tarjeta) {
       els.estado.textContent = "Sin tarjeta";
       els.progreso.textContent = "0 / " + TOTAL_ESTACIONES + " estaciones";
@@ -288,7 +308,7 @@
     els.btnReset.disabled = false;
     els.btnPremio.disabled = !vigente || ganadas >= TOTAL_ESTACIONES;
 
-    renderStickers(tarjeta);
+    renderStickers(tarjeta, nuevoIdx);
   }
 
   // ---------- Festejo: lluvia de flores (Canvas 2D + requestAnimationFrame) ----------
@@ -436,12 +456,11 @@
     els.btnReset.disabled = true;
 
     saveTarjeta(db, tarjetaActual).then(function () {
-      renderEstado(tarjetaActual);
+      if (!pos.premio) {
+        renderEstado(tarjetaActual, idx);
+        return;
+      }
 
-      if (!pos.premio) return;
-
-      els.btnPremio.disabled = true;
-      els.btnReset.disabled = true;
       var yaEnDorso = els.card.classList.contains("is-flipped");
       if (!yaEnDorso) els.card.classList.add("is-flipped");
       lockFlip(true);
@@ -450,6 +469,8 @@
       });
 
       abrirRuta.then(function () {
+        // la ruta ya es visible: recien ahora el sticker nuevo viaja hasta su estación
+        renderEstado(tarjetaActual, idx);
         var fraseIdx = elegirFraseNueva(tarjetaActual);
         tarjetaActual.fraseEntregadaPorEstacion[pos.numero] = fraseIdx;
         tarjetaActual.frasesUsadas.push(fraseIdx);
