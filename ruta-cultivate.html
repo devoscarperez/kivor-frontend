@@ -6,6 +6,12 @@
 <title>Ruta Cultívate</title>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/ruta-cultivate.css">
+<link rel="manifest" href="manifest-cultivate.json">
+<meta name="theme-color" content="#E7486E">
+<link rel="apple-touch-icon" href="assets/images/cultivate/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cultívate">
 </head>
 <body>
 
@@ -72,6 +78,13 @@
             <p class="cv-creacion-error" id="cvAuthError" hidden>Código incorrecto. Intenta nuevamente.</p>
             <button class="cv-btn cv-btn--crear" type="submit">Activar tarjeta</button>
         </form>
+
+        <div class="cv-creacion-panel" id="cvPanelInstalar" hidden>
+            <h2 class="cv-creacion-titulo">Agrega tu tarjeta a la pantalla de inicio</h2>
+            <p class="cv-creacion-nota" id="cvInstalarTexto"></p>
+            <button class="cv-btn cv-btn--crear" id="btnInstalarIcono" type="button" hidden>Agregar ícono</button>
+            <button class="cv-btn cv-btn--reset" id="btnInstalarListo" type="button">Listo</button>
+        </div>
 
     </div>
 

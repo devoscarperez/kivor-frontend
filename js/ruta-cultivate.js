@@ -197,6 +197,10 @@
     els.inputCelular = document.getElementById("cvInputCelular");
     els.inputAuth = document.getElementById("cvInputAuth");
     els.authError = document.getElementById("cvAuthError");
+    els.panelInstalar = document.getElementById("cvPanelInstalar");
+    els.instalarTexto = document.getElementById("cvInstalarTexto");
+    els.btnInstalarIcono = document.getElementById("btnInstalarIcono");
+    els.btnInstalarListo = document.getElementById("btnInstalarListo");
   }
 
   function renderHojas() {
@@ -427,6 +431,7 @@
   var db;
   var tarjetaActual = null;
   var datosCreacionTemp = null;
+  var deferredInstallPrompt = null;
 
   function cargarYRenderizar() {
     return getTarjeta(db).then(function (t) {
@@ -441,9 +446,53 @@
     els.formDatos.reset();
     els.formAuth.reset();
     els.formAuth.hidden = true;
+    els.panelInstalar.hidden = true;
     els.authError.hidden = true;
     els.formDatos.hidden = false;
     els.creacion.hidden = false;
+  }
+
+  // Paso final: invitar a agregar el icono a la pantalla de inicio.
+  // En Android/Chrome, si el navegador ya capturo el evento nativo de instalacion,
+  // se ofrece un boton directo; si no (o en iPhone/Safari, que no tiene API para esto),
+  // se muestran instrucciones manuales para que la recepcionista guie a la clienta.
+  function mostrarPanelInstalar() {
+    els.formAuth.hidden = true;
+
+    var esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+    var esAndroid = /Android/.test(navigator.userAgent);
+
+    if (deferredInstallPrompt) {
+      els.instalarTexto.textContent = "Toca el botón para agregar el ícono a tu pantalla de inicio.";
+      els.btnInstalarIcono.hidden = false;
+    } else if (esIOS) {
+      els.instalarTexto.textContent = "Toca el ícono de compartir (el cuadrado con la flecha hacia arriba) en la barra de Safari y luego \"Agregar a pantalla de inicio\".";
+      els.btnInstalarIcono.hidden = true;
+    } else if (esAndroid) {
+      els.instalarTexto.textContent = "Abre el menú (⋮) de Chrome y elige \"Agregar a pantalla de inicio\" o \"Instalar app\".";
+      els.btnInstalarIcono.hidden = true;
+    } else {
+      els.instalarTexto.textContent = "Busca la opción \"Agregar a pantalla de inicio\" en el menú de tu navegador.";
+      els.btnInstalarIcono.hidden = true;
+    }
+
+    els.panelInstalar.hidden = false;
+  }
+
+  function onClickInstalarIcono() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function () {
+      deferredInstallPrompt = null;
+      els.btnInstalarIcono.hidden = true;
+    });
+  }
+
+  function onFinalizarInstalacion() {
+    els.panelInstalar.hidden = true;
+    ocultarProtocoloCreacion();
+    limpiarParametroCreacion();
+    renderEstado(tarjetaActual);
   }
 
   function ocultarProtocoloCreacion() {
@@ -482,9 +531,7 @@
 
     tarjetaActual = tarjetaNueva(datosCreacionTemp.alias, datosCreacionTemp.celular);
     saveTarjeta(db, tarjetaActual).then(function () {
-      ocultarProtocoloCreacion();
-      limpiarParametroCreacion();
-      renderEstado(tarjetaActual);
+      mostrarPanelInstalar();
     });
   }
 
@@ -564,6 +611,13 @@
 
     els.formDatos.addEventListener("submit", onSubmitDatos);
     els.formAuth.addEventListener("submit", onSubmitAuth);
+    els.btnInstalarIcono.addEventListener("click", onClickInstalarIcono);
+    els.btnInstalarListo.addEventListener("click", onFinalizarInstalacion);
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
 
     openDb().then(function (database) {
       db = database;

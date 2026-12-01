@@ -1,0 +1,13 @@
+{
+  "name": "Ruta Cultívate",
+  "short_name": "Cultívate",
+  "description": "Tarjeta de fidelización Ruta Cultívate — Lindas y Lunáticas",
+  "start_url": "ruta-cultivate.html",
+  "display": "standalone",
+  "background_color": "#FBF2E4",
+  "theme_color": "#E7486E",
+  "icons": [
+    { "src": "assets/images/cultivate/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/cultivate/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
