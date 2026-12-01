@@ -216,6 +216,13 @@
     els.inputEliminarAuth = document.getElementById("cvInputEliminarAuth");
     els.eliminarAuthError = document.getElementById("cvEliminarAuthError");
     els.btnEliminarCancelar = document.getElementById("btnEliminarCancelar");
+    els.stickerOverlay = document.getElementById("cvStickerOverlay");
+    els.panelStickerSinTarjeta = document.getElementById("cvPanelStickerSinTarjeta");
+    els.btnStickerSinTarjetaCerrar = document.getElementById("btnStickerSinTarjetaCerrar");
+    els.formStickerAuth = document.getElementById("cvFormStickerAuth");
+    els.inputStickerAuth = document.getElementById("cvInputStickerAuth");
+    els.stickerAuthError = document.getElementById("cvStickerAuthError");
+    els.btnStickerCancelar = document.getElementById("btnStickerCancelar");
   }
 
   function renderHojas() {
@@ -639,6 +646,41 @@
     });
   }
 
+  // ---------- Otorgar sticker via QR ----------
+
+  function mostrarFlujoSticker() {
+    if (!tarjetaActual) {
+      els.formStickerAuth.hidden = true;
+      els.panelStickerSinTarjeta.hidden = false;
+      els.stickerOverlay.hidden = false;
+      return;
+    }
+
+    els.panelStickerSinTarjeta.hidden = true;
+    els.formStickerAuth.reset();
+    els.stickerAuthError.hidden = true;
+    els.formStickerAuth.hidden = false;
+    els.stickerOverlay.hidden = false;
+  }
+
+  function ocultarFlujoSticker() {
+    els.stickerOverlay.hidden = true;
+    limpiarParametroCreacion();
+  }
+
+  function onSubmitStickerAuth(e) {
+    e.preventDefault();
+    if (els.inputStickerAuth.value !== AUTH_CODE_CREACION) {
+      els.stickerAuthError.hidden = false;
+      els.inputStickerAuth.value = "";
+      els.inputStickerAuth.focus();
+      return;
+    }
+
+    ocultarFlujoSticker();
+    onAsignarPremio();
+  }
+
   // ---------- Boot ----------
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -658,6 +700,10 @@
     els.btnEliminarCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarConfirmEliminar(); });
     els.formEliminarAuth.addEventListener("submit", onSubmitEliminarAuth);
 
+    els.formStickerAuth.addEventListener("submit", onSubmitStickerAuth);
+    els.btnStickerCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
+    els.btnStickerSinTarjetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
+
     els.formDatos.addEventListener("submit", onSubmitDatos);
     els.formAuth.addEventListener("submit", onSubmitAuth);
     els.btnInstalarIcono.addEventListener("click", onClickInstalarIcono);
@@ -673,8 +719,11 @@
       return cargarYRenderizar();
     }).then(function () {
       var params = new URLSearchParams(window.location.search);
-      if (params.get("accion") === "crear" && !tarjetaActual) {
+      var accion = params.get("accion");
+      if (accion === "crear" && !tarjetaActual) {
         mostrarProtocoloCreacion();
+      } else if (accion === "sticker") {
+        mostrarFlujoSticker();
       }
     });
   });

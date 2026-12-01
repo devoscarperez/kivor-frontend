@@ -101,6 +101,27 @@
         </form>
     </div>
 
+    <!-- Capa de autorización para otorgar un sticker via QR -->
+    <div class="cv-creacion" id="cvStickerOverlay" hidden>
+
+        <div class="cv-creacion-panel" id="cvPanelStickerSinTarjeta" hidden>
+            <h2 class="cv-creacion-titulo">Aún no tienes tarjeta</h2>
+            <p class="cv-creacion-nota">Pide a tu recepcionista el código QR para crear tu tarjeta Cultívate antes de recibir un sticker.</p>
+            <button class="cv-btn cv-btn--reset" id="btnStickerSinTarjetaCerrar" type="button">Entendido</button>
+        </div>
+
+        <form class="cv-creacion-panel" id="cvFormStickerAuth">
+            <h2 class="cv-creacion-titulo">Otorgar sticker</h2>
+            <p class="cv-creacion-nota">Entrega el celular a la persona a cargo del salón para que ingrese el código de autorización.</p>
+            <label class="cv-creacion-label" for="cvInputStickerAuth">Código de autorización</label>
+            <input class="cv-creacion-input" id="cvInputStickerAuth" type="password" inputmode="numeric" placeholder="····" required>
+            <p class="cv-creacion-error" id="cvStickerAuthError" hidden>Código incorrecto. Intenta nuevamente.</p>
+            <button class="cv-btn cv-btn--premio" type="submit">Otorgar sticker</button>
+            <button class="cv-btn cv-btn--reset" id="btnStickerCancelar" type="button">Cancelar</button>
+        </form>
+
+    </div>
+
     <!-- Capa de festejo: lluvia de flores -->
     <div class="cv-festejo" id="cvFestejo" hidden>
         <canvas id="cvCanvasFlores"></canvas>

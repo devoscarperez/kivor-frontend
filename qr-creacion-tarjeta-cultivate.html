@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>QR Creación Tarjeta Cultívate</title>
+<title>QR Ruta Cultívate</title>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/qr-creacion-tarjeta-cultivate.css">
@@ -16,24 +16,24 @@
     <header class="topbar-sp">
         <div class="topbar-sp-row">
             <button class="icon-btn" onclick="goMenu()" aria-label="Volver al menú">←</button>
-            <h1>QR Creación Tarjeta Cultívate</h1>
+            <h1>QR Ruta Cultívate</h1>
         </div>
     </header>
 
     <div class="contenido-scroll qrc-contenido">
 
         <p class="qrc-aviso">
-            Genera el código QR y muéstraselo a la clienta para que lo lea con la cámara de su celular.
-            Al escanearlo se abrirá la tarjeta Ruta Cultívate en modo de creación.
+            Genera el código QR correspondiente y muéstraselo a la clienta para que lo lea con la cámara de su celular.
         </p>
 
         <div class="qrc-acciones">
-            <button id="btnGenerarQr" class="btn-nuevo-ticket" type="button">Generar código QR</button>
+            <button id="btnGenerarQrCrear" class="btn-nuevo-ticket" type="button">Generar QR: Crear tarjeta</button>
+            <button id="btnGenerarQrSticker" class="btn-nuevo-ticket" type="button">Generar QR: Otorgar sticker</button>
         </div>
 
         <div class="qrc-qr-wrapper" id="qrcQrWrapper" hidden>
             <div id="qrcCanvas" class="qrc-qr-canvas"></div>
-            <p class="qrc-qr-nota">Pide a la clienta que escanee este código con la cámara de su celular.</p>
+            <p class="qrc-qr-nota" id="qrcQrNota">Pide a la clienta que escanee este código con la cámara de su celular.</p>
         </div>
 
     </div>
