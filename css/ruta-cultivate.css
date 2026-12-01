@@ -395,6 +395,7 @@
   cursor: not-allowed;
 }
 
-.cv-btn--crear  { background: var(--cv-green); }
-.cv-btn--premio { background: var(--cv-gold); }
-.cv-btn--reset  { background: var(--cv-pink); }
+.cv-btn--crear    { background: var(--cv-green); }
+.cv-btn--premio   { background: var(--cv-gold); }
+.cv-btn--reset    { background: var(--cv-pink); }
+.cv-btn--eliminar { background: var(--color-error, #991B1B); }

@@ -88,6 +88,19 @@
 
     </div>
 
+    <!-- Capa de confirmación para eliminar la tarjeta por completo -->
+    <div class="cv-creacion" id="cvEliminarOverlay" hidden>
+        <form class="cv-creacion-panel" id="cvFormEliminarAuth">
+            <h2 class="cv-creacion-titulo">Eliminar tarjeta</h2>
+            <p class="cv-creacion-nota">Esto borra el alias, el celular y todo el avance de esta tarjeta de forma permanente. No se puede deshacer.</p>
+            <label class="cv-creacion-label" for="cvInputEliminarAuth">Código de autorización</label>
+            <input class="cv-creacion-input" id="cvInputEliminarAuth" type="password" inputmode="numeric" placeholder="····" required>
+            <p class="cv-creacion-error" id="cvEliminarAuthError" hidden>Código incorrecto. Intenta nuevamente.</p>
+            <button class="cv-btn cv-btn--eliminar" type="submit">Eliminar definitivamente</button>
+            <button class="cv-btn cv-btn--reset" id="btnEliminarCancelar" type="button">Cancelar</button>
+        </form>
+    </div>
+
     <!-- Capa de festejo: lluvia de flores -->
     <div class="cv-festejo" id="cvFestejo" hidden>
         <canvas id="cvCanvasFlores"></canvas>
@@ -104,6 +117,7 @@
         <button class="cv-btn cv-btn--crear" id="btnCrearTarjeta" type="button">Crear tarjeta</button>
         <button class="cv-btn cv-btn--premio" id="btnAsignarPremio" type="button" disabled>Asignar premio</button>
         <button class="cv-btn cv-btn--reset" id="btnReiniciar" type="button" disabled>Reiniciar tarjeta</button>
+        <button class="cv-btn cv-btn--eliminar" id="btnEliminarTarjeta" type="button" disabled>Eliminar tarjeta</button>
     </section>
 
 </div>

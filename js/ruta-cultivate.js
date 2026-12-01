@@ -101,6 +101,15 @@
     });
   }
 
+  function eliminarTarjetaDb(db) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(RECORD_KEY);
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { reject(tx.error); };
+    });
+  }
+
   // ---------- Fechas ----------
 
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
@@ -201,6 +210,12 @@
     els.instalarTexto = document.getElementById("cvInstalarTexto");
     els.btnInstalarIcono = document.getElementById("btnInstalarIcono");
     els.btnInstalarListo = document.getElementById("btnInstalarListo");
+    els.btnEliminar = document.getElementById("btnEliminarTarjeta");
+    els.eliminarOverlay = document.getElementById("cvEliminarOverlay");
+    els.formEliminarAuth = document.getElementById("cvFormEliminarAuth");
+    els.inputEliminarAuth = document.getElementById("cvInputEliminarAuth");
+    els.eliminarAuthError = document.getElementById("cvEliminarAuthError");
+    els.btnEliminarCancelar = document.getElementById("btnEliminarCancelar");
   }
 
   function renderHojas() {
@@ -302,6 +317,7 @@
       els.btnCrear.disabled = false;
       els.btnPremio.disabled = true;
       els.btnReset.disabled = true;
+      els.btnEliminar.disabled = true;
       els.stickers.innerHTML = "";
       return;
     }
@@ -317,6 +333,7 @@
     els.vencida.hidden = vigente;
     els.btnCrear.disabled = true;
     els.btnReset.disabled = false;
+    els.btnEliminar.disabled = false;
     els.btnPremio.disabled = !vigente || ganadas >= TOTAL_ESTACIONES;
 
     renderStickers(tarjeta, nuevoIdx);
@@ -593,6 +610,35 @@
     });
   }
 
+  // ---------- Eliminar tarjeta (borrado completo, no solo reinicio) ----------
+
+  function mostrarConfirmEliminar() {
+    if (!tarjetaActual) return;
+    els.formEliminarAuth.reset();
+    els.eliminarAuthError.hidden = true;
+    els.eliminarOverlay.hidden = false;
+  }
+
+  function ocultarConfirmEliminar() {
+    els.eliminarOverlay.hidden = true;
+  }
+
+  function onSubmitEliminarAuth(e) {
+    e.preventDefault();
+    if (els.inputEliminarAuth.value !== AUTH_CODE_CREACION) {
+      els.eliminarAuthError.hidden = false;
+      els.inputEliminarAuth.value = "";
+      els.inputEliminarAuth.focus();
+      return;
+    }
+
+    eliminarTarjetaDb(db).then(function () {
+      tarjetaActual = null;
+      ocultarConfirmEliminar();
+      renderEstado(null);
+    });
+  }
+
   // ---------- Boot ----------
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -608,6 +654,9 @@
     els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); mostrarProtocoloCreacion(); });
     els.btnPremio.addEventListener("click", function (e) { e.stopPropagation(); onAsignarPremio(); });
     els.btnReset.addEventListener("click", function (e) { e.stopPropagation(); onReiniciar(); });
+    els.btnEliminar.addEventListener("click", function (e) { e.stopPropagation(); mostrarConfirmEliminar(); });
+    els.btnEliminarCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarConfirmEliminar(); });
+    els.formEliminarAuth.addEventListener("submit", onSubmitEliminarAuth);
 
     els.formDatos.addEventListener("submit", onSubmitDatos);
     els.formAuth.addEventListener("submit", onSubmitAuth);
