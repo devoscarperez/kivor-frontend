@@ -150,15 +150,20 @@
   position: absolute;
   width: 9%;
   transform-origin: 20% 80%;
-  animation: cvSway 6s ease-in-out infinite;
+  animation: cvViento 4.5s ease-in-out infinite;
   opacity: .95;
 }
 
 .cv-hoja img { width: 100%; display: block; }
 
-@keyframes cvSway {
-  0%, 100% { transform: rotate(-5deg); }
-  50%      { transform: rotate(5deg); }
+/* ráfaga suave: empuje rápido y vuelta más lenta, no una oscilación pareja */
+@keyframes cvViento {
+  0%   { transform: rotate(-3deg) translateX(0); }
+  18%  { transform: rotate(11deg) translateX(3%); }
+  38%  { transform: rotate(-5deg) translateX(-1.5%); }
+  60%  { transform: rotate(8deg) translateX(2%); }
+  82%  { transform: rotate(-4deg) translateX(-1%); }
+  100% { transform: rotate(-3deg) translateX(0); }
 }
 
 .cv-vencida {
