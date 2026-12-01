@@ -29,10 +29,16 @@
     { numero: 15, x: 63.0, y: 73.3, premio: true }
   ];
 
+  // Posición (%) de cada racimo decorativo, calcada de donde estaban en el arte
+  // original antes de borrarlos del fondo (ahora flotan como capa independiente).
   var HOJAS = [
-    { src: "assets/images/cultivate/hoja-01.png", x: 9, y: 8, w: 13 },
-    { src: "assets/images/cultivate/hoja-02.png", x: 92, y: 34, w: 13 },
-    { src: "assets/images/cultivate/hoja-03.png", x: 6, y: 60, w: 12 }
+    { src: "assets/images/cultivate/hoja-01.png", x: 1.6, y: 7.0, w: 11.7 },
+    { src: "assets/images/cultivate/hoja-02.png", x: 84.0, y: 31.7, w: 12.9 },
+    { src: "assets/images/cultivate/hoja-03.png", x: 4.0, y: 39.3, w: 12.5 },
+    { src: "assets/images/cultivate/hoja-04.png", x: 36.2, y: 17.5, w: 15.6 },
+    { src: "assets/images/cultivate/hoja-05.png", x: 40.3, y: 30.6, w: 12.4 },
+    { src: "assets/images/cultivate/hoja-06.png", x: 43.3, y: 57.3, w: 21.1 },
+    { src: "assets/images/cultivate/hoja-07.png", x: 75.2, y: 69.1, w: 8.4 }
   ];
 
   // Mes real (1-12) -> estación del año (Chile) + forma de sticker. Color de temporada se aplica por CSS.
