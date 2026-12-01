@@ -219,19 +219,19 @@
     anchorEl.dataset.golpeando = "1";
 
     var angulo = Math.random() * Math.PI * 2;
-    var distancia = 22 + Math.random() * 20;
+    var distancia = 75 + Math.random() * 70;
     var dx = Math.cos(angulo) * distancia;
     var dy = Math.sin(angulo) * distancia;
-    var giro = Math.random() * 36 - 18;
+    var giro = Math.random() * 50 - 25;
 
-    anchorEl.style.transition = "transform .16s ease-out";
+    anchorEl.style.transition = "transform .2s ease-out";
     anchorEl.style.transform = "translate(-50%, -50%) translate(" + dx + "%, " + dy + "%) rotate(" + giro + "deg)";
 
     setTimeout(function () {
-      anchorEl.style.transition = "transform .65s cubic-bezier(.34, 1.65, .64, 1)";
+      anchorEl.style.transition = "transform .7s cubic-bezier(.34, 1.65, .64, 1)";
       anchorEl.style.transform = "translate(-50%, -50%)";
-      setTimeout(function () { anchorEl.dataset.golpeando = "0"; }, 650);
-    }, 160);
+      setTimeout(function () { anchorEl.dataset.golpeando = "0"; }, 700);
+    }, 200);
   }
 
   function renderStickers(tarjeta) {
