@@ -212,21 +212,51 @@
     });
   }
 
+  // Pegarle a un sticker ganado: se aleja al tiro en una dirección al azar
+  // y vuelve solo a su lugar con un rebote, como un monito porfiado.
+  function golpearSticker(anchorEl) {
+    if (anchorEl.dataset.golpeando === "1") return;
+    anchorEl.dataset.golpeando = "1";
+
+    var angulo = Math.random() * Math.PI * 2;
+    var distancia = 22 + Math.random() * 20;
+    var dx = Math.cos(angulo) * distancia;
+    var dy = Math.sin(angulo) * distancia;
+    var giro = Math.random() * 36 - 18;
+
+    anchorEl.style.transition = "transform .16s ease-out";
+    anchorEl.style.transform = "translate(-50%, -50%) translate(" + dx + "%, " + dy + "%) rotate(" + giro + "deg)";
+
+    setTimeout(function () {
+      anchorEl.style.transition = "transform .65s cubic-bezier(.34, 1.65, .64, 1)";
+      anchorEl.style.transform = "translate(-50%, -50%)";
+      setTimeout(function () { anchorEl.dataset.golpeando = "0"; }, 650);
+    }, 160);
+  }
+
   function renderStickers(tarjeta) {
     els.stickers.innerHTML = "";
     tarjeta.estaciones.forEach(function (dato, idx) {
       if (!dato) return;
       var pos = STATIONS[idx];
-      var div = document.createElement("div");
-      div.className = "cv-sticker cv-sticker--" + dato.estacionAnio + (pos.premio ? " cv-sticker--premio" : "");
-      div.style.left = pos.x + "%";
-      div.style.top = pos.y + "%";
-      div.style.animationDelay = (idx % 5 * 0.4) + "s";
+
+      var anchor = document.createElement("div");
+      anchor.className = "cv-sticker" + (pos.premio ? " cv-sticker--premio" : "");
+      anchor.style.left = pos.x + "%";
+      anchor.style.top = pos.y + "%";
+      anchor.addEventListener("click", function () { golpearSticker(anchor); });
+
+      var flota = document.createElement("div");
+      flota.className = "cv-sticker-float cv-sticker--" + dato.estacionAnio;
+      flota.style.animationDelay = (idx % 5 * 0.4) + "s";
+
       var img = document.createElement("img");
       img.src = "assets/images/cultivate/sticker-" + dato.forma + ".png";
       img.alt = "Sticker estación " + pos.numero;
-      div.appendChild(img);
-      els.stickers.appendChild(div);
+
+      flota.appendChild(img);
+      anchor.appendChild(flota);
+      els.stickers.appendChild(anchor);
     });
   }
 

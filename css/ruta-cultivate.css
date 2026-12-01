@@ -114,26 +114,43 @@
   pointer-events: none;
 }
 
+/* ancla: fija la posicion real sobre la ruta y absorbe el "golpe" (pegarle y volver) */
 .cv-sticker {
   position: absolute;
   width: 18%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cv-sticker.cv-sticker--premio {
+  width: 21%;
+}
+
+/* flotado: animacion continua, independiente del golpe */
+.cv-sticker-float {
+  width: 100%;
+  height: 100%;
+  position: relative;
   animation: cvFloat 5.5s ease-in-out infinite;
   filter:
     drop-shadow(0 2px 2px rgba(0,0,0,.22))
     drop-shadow(0 8px 10px rgba(0,0,0,.20));
 }
 
-.cv-sticker img {
+.cv-sticker-float img {
   width: 100%;
   height: 100%;
   display: block;
   position: relative;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 /* brillo superior para dar sensacion de volumen (sticker "inflado"), leve */
-.cv-sticker::after {
+.cv-sticker-float::after {
   content: "";
   position: absolute;
   left: 10%;
@@ -146,23 +163,19 @@
   pointer-events: none;
 }
 
-.cv-sticker.cv-sticker--premio {
-  width: 21%;
-}
-
 @keyframes cvFloat {
-  0%   { transform: translate(-50%, -50%) translate(0, 0)      rotate(0deg)  scale(1); }
-  22%  { transform: translate(-50%, -50%) translate(3%, -11%)   rotate(5deg)  scale(1.045); }
-  48%  { transform: translate(-50%, -50%) translate(-2.5%, -5%) rotate(-4deg) scale(0.975); }
-  74%  { transform: translate(-50%, -50%) translate(3.5%, -13%) rotate(6deg)  scale(1.03); }
-  100% { transform: translate(-50%, -50%) translate(0, 0)      rotate(0deg)  scale(1); }
+  0%   { transform: translate(0, 0)      rotate(0deg)  scale(1); }
+  22%  { transform: translate(3%, -11%)   rotate(5deg)  scale(1.045); }
+  48%  { transform: translate(-2.5%, -5%) rotate(-4deg) scale(0.975); }
+  74%  { transform: translate(3.5%, -13%) rotate(6deg)  scale(1.03); }
+  100% { transform: translate(0, 0)      rotate(0deg)  scale(1); }
 }
 
 /* temporadas: recoloreado vía filtro CSS sobre el arte base */
-.cv-sticker--verano img     { filter: none; }
-.cv-sticker--otono img      { filter: hue-rotate(25deg) saturate(1.1) brightness(0.92); }
-.cv-sticker--invierno img   { filter: hue-rotate(170deg) saturate(0.55) brightness(0.95); }
-.cv-sticker--primavera img  { filter: hue-rotate(90deg) saturate(1.1) brightness(1.03); }
+.cv-sticker-float.cv-sticker--verano img     { filter: none; }
+.cv-sticker-float.cv-sticker--otono img      { filter: hue-rotate(25deg) saturate(1.1) brightness(0.92); }
+.cv-sticker-float.cv-sticker--invierno img   { filter: hue-rotate(170deg) saturate(0.55) brightness(0.95); }
+.cv-sticker-float.cv-sticker--primavera img  { filter: hue-rotate(90deg) saturate(1.1) brightness(1.03); }
 
 /* --- Hojas ambientales --- */
 
