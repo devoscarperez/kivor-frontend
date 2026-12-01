@@ -1,0 +1,285 @@
+/* Ruta Cultívate — tarjeta virtual de fidelización */
+
+.app-cultivate {
+  --cv-pink: #E7486E;
+  --cv-gold: #EAAF22;
+  --cv-green: #5FA052;
+  --cv-cream: #FBF2E4;
+
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: var(--space-2, 16px);
+  padding-bottom: var(--space-6, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 24px);
+  background: var(--cv-cream);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--color-text-primary, #111);
+}
+
+.cv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 16px);
+}
+
+.cv-marca {
+  font-weight: 700;
+  color: var(--cv-pink);
+  font-size: clamp(14px, 4vw, 18px);
+}
+
+.cv-estado {
+  font-size: 13px;
+  color: var(--color-text-secondary, #555);
+  white-space: nowrap;
+}
+
+.cv-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2, 16px);
+}
+
+/* --- Tarjeta con giro 3D --- */
+
+.cv-scene {
+  width: 100%;
+  aspect-ratio: 1100 / 1793;
+  perspective: 1600px;
+  cursor: pointer;
+  outline: none;
+}
+
+.cv-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(.4, .2, .2, 1);
+}
+
+.cv-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.cv-card.is-locked {
+  pointer-events: none;
+}
+
+.cv-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft, 0 10px 30px rgba(0,0,0,.12));
+  background: #fff;
+}
+
+.cv-face--back {
+  transform: rotateY(180deg);
+}
+
+.cv-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cv-valida-hasta {
+  position: absolute;
+  left: 50%;
+  top: 90%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 600;
+  color: #7A2142;
+  white-space: nowrap;
+}
+
+/* --- Stickers sobre la ruta --- */
+
+.cv-stickers,
+.cv-hojas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cv-sticker {
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: cvFloat 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.18));
+}
+
+.cv-sticker img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cv-sticker.cv-sticker--premio {
+  width: 17%;
+}
+
+@keyframes cvFloat {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(0deg); }
+  50%      { transform: translate(-50%, -50%) translateY(-8%) rotate(3deg); }
+}
+
+/* temporadas: recoloreado vía filtro CSS sobre el arte base */
+.cv-sticker--verano img     { filter: none; }
+.cv-sticker--otono img      { filter: hue-rotate(25deg) saturate(1.1) brightness(0.92); }
+.cv-sticker--invierno img   { filter: hue-rotate(170deg) saturate(0.55) brightness(0.95); }
+.cv-sticker--primavera img  { filter: hue-rotate(90deg) saturate(1.1) brightness(1.03); }
+
+/* --- Hojas ambientales --- */
+
+.cv-hoja {
+  position: absolute;
+  width: 9%;
+  transform-origin: 20% 80%;
+  animation: cvSway 6s ease-in-out infinite;
+  opacity: .95;
+}
+
+.cv-hoja img { width: 100%; display: block; }
+
+@keyframes cvSway {
+  0%, 100% { transform: rotate(-5deg); }
+  50%      { transform: rotate(5deg); }
+}
+
+.cv-vencida {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 6%;
+  background: rgba(122, 33, 66, .92);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cv-flip-btn {
+  border: none;
+  background: var(--cv-pink);
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cv-progreso {
+  font-size: 13px;
+  color: var(--color-text-secondary, #555);
+}
+
+/* --- Festejo: lluvia de flores --- */
+
+.cv-festejo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(251, 242, 228, .55);
+  backdrop-filter: blur(1px);
+}
+
+.cv-festejo[hidden] {
+  display: none;
+}
+
+.cv-festejo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cv-festejo-texto {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px 32px;
+  background: rgba(255, 255, 255, .85);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft, 0 10px 30px rgba(0,0,0,.15));
+  max-width: 80vw;
+}
+
+.cv-festejo-titulo {
+  margin: 0;
+  font-size: clamp(20px, 6vw, 28px);
+  font-weight: 800;
+  color: var(--cv-pink);
+}
+
+.cv-festejo-sub {
+  margin: 4px 0 12px;
+  font-size: clamp(14px, 4vw, 17px);
+  color: var(--color-text-primary, #111);
+}
+
+.cv-festejo-frase {
+  margin: 0;
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-style: italic;
+  color: var(--color-text-secondary, #555);
+}
+
+/* --- Controles de prueba --- */
+
+.cv-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding-top: var(--space-2, 16px);
+  border-top: 1px dashed var(--color-border-default, #d1d5db);
+}
+
+.cv-controles-nota {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-secondary, #555);
+  margin: 0 0 4px;
+}
+
+.cv-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  color: #fff;
+}
+
+.cv-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.cv-btn--crear  { background: var(--cv-green); }
+.cv-btn--premio { background: var(--cv-gold); }
+.cv-btn--reset  { background: var(--cv-pink); }

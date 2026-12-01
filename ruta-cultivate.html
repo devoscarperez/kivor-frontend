@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ruta Cultívate</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/ruta-cultivate.css">
+</head>
+<body>
+
+<div class="app-cultivate">
+
+    <header class="cv-topbar">
+        <span class="cv-marca">Cultívate para florecer</span>
+        <span class="cv-estado" id="cvEstado">Sin tarjeta</span>
+    </header>
+
+    <main class="cv-stage">
+
+        <div class="cv-scene" id="cvScene" tabindex="0" role="button" aria-label="Girar tarjeta">
+
+            <div class="cv-card" id="cvCard">
+
+                <!-- CARA 1: enunciado -->
+                <section class="cv-face cv-face--front">
+                    <img class="cv-art" src="assets/images/cultivate/frente.png" alt="Cultívate para florecer">
+                    <div class="cv-valida-hasta" id="cvValidaHasta"></div>
+                </section>
+
+                <!-- CARA 2: ruta -->
+                <section class="cv-face cv-face--back">
+                    <img class="cv-art" src="assets/images/cultivate/dorso.png" alt="Ruta de 15 estaciones">
+
+                    <div class="cv-hojas" id="cvHojas" aria-hidden="true"></div>
+
+                    <div class="cv-stickers" id="cvStickers" aria-hidden="true"></div>
+
+                    <div class="cv-vencida" id="cvVencida" hidden>
+                        Tarjeta vencida — pide a tu recepcionista el código de reinicio.
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+
+        <button class="cv-flip-btn" id="cvFlipBtn" type="button">Girar tarjeta</button>
+
+        <div class="cv-progreso" id="cvProgreso">0 / 15 estaciones</div>
+
+    </main>
+
+    <!-- Capa de festejo: lluvia de flores -->
+    <div class="cv-festejo" id="cvFestejo" hidden>
+        <canvas id="cvCanvasFlores"></canvas>
+        <div class="cv-festejo-texto">
+            <p class="cv-festejo-titulo">¡Felicitaciones!</p>
+            <p class="cv-festejo-sub">Tienes un premio sorpresa</p>
+            <p class="cv-festejo-frase" id="cvFraseRegalo"></p>
+        </div>
+    </div>
+
+    <!-- Controles de prueba: simulan las 3 acciones que en producción llegan por QR -->
+    <section class="cv-controles" aria-label="Controles de prueba">
+        <p class="cv-controles-nota">Simulación — en producción cada acción llega leyendo un código QR que entrega la recepcionista.</p>
+        <button class="cv-btn cv-btn--crear" id="btnCrearTarjeta" type="button">Crear tarjeta</button>
+        <button class="cv-btn cv-btn--premio" id="btnAsignarPremio" type="button" disabled>Asignar premio</button>
+        <button class="cv-btn cv-btn--reset" id="btnReiniciar" type="button" disabled>Reiniciar tarjeta</button>
+    </section>
+
+</div>
+
+<script src="js/ruta-cultivate.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,458 @@
+/* Ruta Cultívate — lógica de la tarjeta virtual (fase local, sin QR real, sin Google Sheets) */
+
+(function () {
+  "use strict";
+
+  var DB_NAME = "kivor-cultivate";
+  var DB_VERSION = 1;
+  var STORE = "tarjeta";
+  var RECORD_KEY = "actual";
+  var TOTAL_ESTACIONES = 15;
+  var ESTACIONES_PREMIO = [3, 6, 9, 12, 15];
+
+  // Posición (%) de cada estación sobre el arte del dorso (1837x2994), ya extraída del arte real.
+  var STATIONS = [
+    { numero: 1, x: 15.9, y: 21.0, premio: false },
+    { numero: 2, x: 39.1, y: 27.8, premio: false },
+    { numero: 3, x: 62.1, y: 19.2, premio: true },
+    { numero: 4, x: 85.2, y: 27.8, premio: false },
+    { numero: 5, x: 15.9, y: 35.3, premio: false },
+    { numero: 6, x: 36.3, y: 43.2, premio: true },
+    { numero: 7, x: 62.4, y: 36.8, premio: false },
+    { numero: 8, x: 84.8, y: 43.5, premio: false },
+    { numero: 9, x: 14.7, y: 53.3, premio: true },
+    { numero: 10, x: 36.7, y: 59.8, premio: false },
+    { numero: 11, x: 62.4, y: 53.0, premio: false },
+    { numero: 12, x: 82.5, y: 61.0, premio: true },
+    { numero: 13, x: 15.9, y: 68.5, premio: false },
+    { numero: 14, x: 39.1, y: 78.3, premio: false },
+    { numero: 15, x: 63.0, y: 73.3, premio: true }
+  ];
+
+  var HOJAS = [
+    { src: "assets/images/cultivate/hoja-01.png", x: 9, y: 8, w: 13 },
+    { src: "assets/images/cultivate/hoja-02.png", x: 92, y: 34, w: 13 },
+    { src: "assets/images/cultivate/hoja-03.png", x: 6, y: 60, w: 12 }
+  ];
+
+  // Mes real (1-12) -> estación del año (Chile) + forma de sticker. Color de temporada se aplica por CSS.
+  var MES_INFO = {
+    12: { estacion: "verano", forma: "petalo" },
+    1: { estacion: "verano", forma: "loto" },
+    2: { estacion: "verano", forma: "peonia" },
+    3: { estacion: "otono", forma: "petalo" },
+    4: { estacion: "otono", forma: "loto" },
+    5: { estacion: "otono", forma: "peonia" },
+    6: { estacion: "invierno", forma: "petalo" },
+    7: { estacion: "invierno", forma: "loto" },
+    8: { estacion: "invierno", forma: "peonia" },
+    9: { estacion: "primavera", forma: "petalo" },
+    10: { estacion: "primavera", forma: "loto" },
+    11: { estacion: "primavera", forma: "peonia" }
+  };
+
+  // Lista de placeholder — reemplazar por la lista real cuando exista.
+  var FRASES = [
+    "Floreces a tu propio ritmo, y eso también es avanzar.",
+    "Cada pequeño cuidado que te das, te acerca a tu mejor versión.",
+    "Mereces el tiempo que te regalas hoy.",
+    "Eres el jardín y la jardinera: cultiva con paciencia.",
+    "Brillas más cuando te eliges a ti misma.",
+    "El autocuidado no es un lujo, es raíz.",
+    "Hoy floreciste un poco más.",
+    "Tu belleza crece cuando te das espacio para respirar.",
+    "Sigue cultivando tu propio esplendor.",
+    "Cada visita es un paso más hacia florecer por completo.",
+    "Eres digna de todo el cuidado que te das.",
+    "Una flor no se apresura, y aun así florece.",
+    "Permítete crecer despacio, pero crecer siempre.",
+    "Lo que siembras en ti, hoy empieza a florecer.",
+    "Gracias por seguir cultivándote para brillar."
+  ];
+
+  var FLOWER_COLORS = ["#E7486E", "#EAAF22", "#F2A6C2", "#8FBF6B", "#C98FD1", "#F6D25C"];
+
+  // ---------- IndexedDB ----------
+
+  function openDb() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE);
+        }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function getTarjeta(db) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(STORE, "readonly");
+      var req = tx.objectStore(STORE).get(RECORD_KEY);
+      req.onsuccess = function () { resolve(req.result || null); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function saveTarjeta(db, data) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(data, RECORD_KEY);
+      tx.oncomplete = function () { resolve(data); };
+      tx.onerror = function () { reject(tx.error); };
+    });
+  }
+
+  // ---------- Fechas ----------
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function hoyISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function mesActual() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+  }
+
+  function sumarUnAnio(mesISO) {
+    var partes = mesISO.split("-");
+    var anio = parseInt(partes[0], 10) + 1;
+    return anio + "-" + partes[1];
+  }
+
+  function formatoMesAnio(mesISO) {
+    var partes = mesISO.split("-");
+    return partes[1] + "/" + partes[0];
+  }
+
+  // ---------- Modelo ----------
+
+  function tarjetaNueva() {
+    var inicioCompleto = hoyISO();
+    var inicioMes = inicioCompleto.slice(0, 7);
+    return {
+      fechaInicioCompleta: inicioCompleto,
+      fechaInicioMes: inicioMes,
+      fechaTerminoMes: sumarUnAnio(inicioMes),
+      estaciones: new Array(TOTAL_ESTACIONES).fill(null),
+      fraseEntregadaPorEstacion: {},
+      frasesUsadas: []
+    };
+  }
+
+  function estaVigente(tarjeta) {
+    return mesActual() <= tarjeta.fechaTerminoMes;
+  }
+
+  function siguienteEstacionLibre(tarjeta) {
+    for (var i = 0; i < tarjeta.estaciones.length; i++) {
+      if (!tarjeta.estaciones[i]) return i;
+    }
+    return -1;
+  }
+
+  function elegirFraseNueva(tarjeta) {
+    var disponibles = [];
+    for (var i = 0; i < FRASES.length; i++) {
+      if (tarjeta.frasesUsadas.indexOf(i) === -1) disponibles.push(i);
+    }
+    if (disponibles.length === 0) disponibles = FRASES.map(function (_, i) { return i; });
+    return disponibles[Math.floor(Math.random() * disponibles.length)];
+  }
+
+  // ---------- Render ----------
+
+  var els = {};
+
+  function cacheEls() {
+    els.scene = document.getElementById("cvScene");
+    els.card = document.getElementById("cvCard");
+    els.flipBtn = document.getElementById("cvFlipBtn");
+    els.estado = document.getElementById("cvEstado");
+    els.progreso = document.getElementById("cvProgreso");
+    els.validaHasta = document.getElementById("cvValidaHasta");
+    els.stickers = document.getElementById("cvStickers");
+    els.hojas = document.getElementById("cvHojas");
+    els.vencida = document.getElementById("cvVencida");
+    els.btnCrear = document.getElementById("btnCrearTarjeta");
+    els.btnPremio = document.getElementById("btnAsignarPremio");
+    els.btnReset = document.getElementById("btnReiniciar");
+    els.festejo = document.getElementById("cvFestejo");
+    els.canvas = document.getElementById("cvCanvasFlores");
+    els.fraseRegalo = document.getElementById("cvFraseRegalo");
+  }
+
+  function renderHojas() {
+    els.hojas.innerHTML = "";
+    HOJAS.forEach(function (h, i) {
+      var div = document.createElement("div");
+      div.className = "cv-hoja";
+      div.style.left = h.x + "%";
+      div.style.top = h.y + "%";
+      div.style.width = h.w + "%";
+      div.style.animationDelay = (i * 0.8) + "s";
+      div.style.animationDuration = (5 + i) + "s";
+      var img = document.createElement("img");
+      img.src = h.src;
+      img.alt = "";
+      div.appendChild(img);
+      els.hojas.appendChild(div);
+    });
+  }
+
+  function renderStickers(tarjeta) {
+    els.stickers.innerHTML = "";
+    tarjeta.estaciones.forEach(function (dato, idx) {
+      if (!dato) return;
+      var pos = STATIONS[idx];
+      var div = document.createElement("div");
+      div.className = "cv-sticker cv-sticker--" + dato.estacionAnio + (pos.premio ? " cv-sticker--premio" : "");
+      div.style.left = pos.x + "%";
+      div.style.top = pos.y + "%";
+      div.style.animationDelay = (idx % 5 * 0.4) + "s";
+      var img = document.createElement("img");
+      img.src = "assets/images/cultivate/sticker-" + dato.forma + ".png";
+      img.alt = "Sticker estación " + pos.numero;
+      div.appendChild(img);
+      els.stickers.appendChild(div);
+    });
+  }
+
+  function renderEstado(tarjeta) {
+    if (!tarjeta) {
+      els.estado.textContent = "Sin tarjeta";
+      els.progreso.textContent = "0 / " + TOTAL_ESTACIONES + " estaciones";
+      els.validaHasta.textContent = "";
+      els.vencida.hidden = true;
+      els.btnCrear.disabled = false;
+      els.btnPremio.disabled = true;
+      els.btnReset.disabled = true;
+      els.stickers.innerHTML = "";
+      return;
+    }
+
+    var ganadas = tarjeta.estaciones.filter(Boolean).length;
+    var vigente = estaVigente(tarjeta);
+
+    els.progreso.textContent = ganadas + " / " + TOTAL_ESTACIONES + " estaciones";
+    els.validaHasta.textContent = "Válida hasta: " + formatoMesAnio(tarjeta.fechaTerminoMes);
+    els.estado.textContent = vigente ? "Tarjeta activa" : "Tarjeta vencida";
+
+    els.vencida.hidden = vigente;
+    els.btnCrear.disabled = true;
+    els.btnReset.disabled = false;
+    els.btnPremio.disabled = !vigente || ganadas >= TOTAL_ESTACIONES;
+
+    renderStickers(tarjeta);
+  }
+
+  // ---------- Festejo: lluvia de flores (Canvas 2D + requestAnimationFrame) ----------
+
+  function dibujarFlor(ctx, x, y, r, color, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    for (var p = 0; p < 5; p++) {
+      ctx.rotate((Math.PI * 2) / 5);
+      ctx.beginPath();
+      ctx.ellipse(r * 0.65, 0, r * 0.65, r * 0.38, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.9;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFF6E0";
+    ctx.globalAlpha = 1;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function lluviaDeFlores(duracionMs) {
+    return new Promise(function (resolve) {
+      els.festejo.hidden = false;
+      var canvas = els.canvas;
+      var ctx = canvas.getContext("2d");
+      var dpr = window.devicePixelRatio || 1;
+
+      function resize() {
+        canvas.width = canvas.clientWidth * dpr;
+        canvas.height = canvas.clientHeight * dpr;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      var particulas = [];
+      var inicio = performance.now();
+      var ultimoSpawn = 0;
+
+      function spawnTanda() {
+        var n = 5 + Math.floor(Math.random() * 3);
+        for (var i = 0; i < n; i++) {
+          particulas.push({
+            x: Math.random() * canvas.width,
+            y: -40 * dpr,
+            r: (10 + Math.random() * 14) * dpr,
+            vy: (40 + Math.random() * 50) * dpr / 1000,
+            vx: (Math.random() - 0.5) * 40 * dpr / 1000,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.002,
+            fase: Math.random() * Math.PI * 2,
+            color: FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)],
+            nacida: performance.now()
+          });
+        }
+      }
+
+      function loop(t) {
+        var transcurrido = t - inicio;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (transcurrido < duracionMs * 0.7 && t - ultimoSpawn > 180) {
+          spawnTanda();
+          ultimoSpawn = t;
+        }
+
+        particulas.forEach(function (p) {
+          var dt = 16;
+          p.y += p.vy * dt;
+          p.x += p.vx * dt + Math.sin((t + p.fase * 1000) / 600) * 0.6 * dpr;
+          p.rot += p.vrot * dt;
+          var vidaRestante = duracionMs - transcurrido;
+          var alpha = vidaRestante < 900 ? Math.max(0, vidaRestante / 900) : 1;
+          ctx.globalAlpha = alpha;
+          dibujarFlor(ctx, p.x, p.y, p.r, p.color, p.rot);
+        });
+        ctx.globalAlpha = 1;
+
+        particulas = particulas.filter(function (p) { return p.y < canvas.height + 60 * dpr; });
+
+        if (transcurrido < duracionMs) {
+          requestAnimationFrame(loop);
+        } else {
+          window.removeEventListener("resize", resize);
+          els.festejo.hidden = true;
+          resolve();
+        }
+      }
+      requestAnimationFrame(loop);
+    });
+  }
+
+  // ---------- Flip ----------
+
+  function toggleFlip() {
+    if (els.card.classList.contains("is-locked")) return;
+    els.card.classList.toggle("is-flipped");
+  }
+
+  function lockFlip(lock) {
+    els.card.classList.toggle("is-locked", lock);
+  }
+
+  // ---------- Acciones ----------
+
+  var db;
+  var tarjetaActual = null;
+
+  function cargarYRenderizar() {
+    return getTarjeta(db).then(function (t) {
+      tarjetaActual = t;
+      renderEstado(t);
+    });
+  }
+
+  function onCrearTarjeta() {
+    tarjetaActual = tarjetaNueva();
+    saveTarjeta(db, tarjetaActual).then(function () {
+      renderEstado(tarjetaActual);
+    });
+  }
+
+  function onAsignarPremio() {
+    if (!tarjetaActual) return;
+    if (!estaVigente(tarjetaActual)) { renderEstado(tarjetaActual); return; }
+
+    var idx = siguienteEstacionLibre(tarjetaActual);
+    if (idx === -1) { renderEstado(tarjetaActual); return; }
+
+    var mes = mesActual();
+    var mesNum = parseInt(mes.split("-")[1], 10);
+    var info = MES_INFO[mesNum];
+    var pos = STATIONS[idx];
+
+    tarjetaActual.estaciones[idx] = {
+      mes: mes,
+      estacionAnio: info.estacion,
+      forma: info.forma
+    };
+
+    els.btnPremio.disabled = true;
+    els.btnReset.disabled = true;
+
+    saveTarjeta(db, tarjetaActual).then(function () {
+      renderEstado(tarjetaActual);
+
+      if (!pos.premio) return;
+
+      els.btnPremio.disabled = true;
+      els.btnReset.disabled = true;
+      var yaEnDorso = els.card.classList.contains("is-flipped");
+      if (!yaEnDorso) els.card.classList.add("is-flipped");
+      lockFlip(true);
+      var abrirRuta = yaEnDorso ? Promise.resolve() : new Promise(function (res) {
+        setTimeout(res, 800);
+      });
+
+      abrirRuta.then(function () {
+        var fraseIdx = elegirFraseNueva(tarjetaActual);
+        tarjetaActual.fraseEntregadaPorEstacion[pos.numero] = fraseIdx;
+        tarjetaActual.frasesUsadas.push(fraseIdx);
+        els.fraseRegalo.textContent = FRASES[fraseIdx];
+        return saveTarjeta(db, tarjetaActual);
+      }).then(function () {
+        return new Promise(function (res) { setTimeout(res, 650); });
+      }).then(function () {
+        return lluviaDeFlores(5000);
+      }).then(function () {
+        lockFlip(false);
+        renderEstado(tarjetaActual);
+      });
+    });
+  }
+
+  function onReiniciar() {
+    tarjetaActual = tarjetaNueva();
+    saveTarjeta(db, tarjetaActual).then(function () {
+      renderEstado(tarjetaActual);
+    });
+  }
+
+  // ---------- Boot ----------
+
+  document.addEventListener("DOMContentLoaded", function () {
+    cacheEls();
+    renderHojas();
+
+    els.scene.addEventListener("click", toggleFlip);
+    els.scene.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlip(); }
+    });
+    els.flipBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleFlip(); });
+
+    els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); onCrearTarjeta(); });
+    els.btnPremio.addEventListener("click", function (e) { e.stopPropagation(); onAsignarPremio(); });
+    els.btnReset.addEventListener("click", function (e) { e.stopPropagation(); onReiniciar(); });
+
+    openDb().then(function (database) {
+      db = database;
+      return cargarYRenderizar();
+    });
+  });
+})();
