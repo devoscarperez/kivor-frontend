@@ -1,7 +1,7 @@
 # Ruta Cultívate — Especificación funcional y técnica
 
 **Proyecto:** Lindas y Lunáticas  
-**Versión del documento:** 1.3 — 1 de diciembre de 2026 (agrega la sección 4, creación de tarjeta mediante código QR; la 4.5, ícono de pantalla de inicio; y la 9.4, eliminación de tarjeta)  
+**Versión del documento:** 1.4 — 1 de diciembre de 2026 (agrega la sección 4, creación de tarjeta mediante código QR, con 4.5 ícono de pantalla de inicio; la sección 5, otorgamiento de sticker mediante código QR; y la 10.4, eliminación de tarjeta)  
 **Estado:** prototipo visual; no es una aplicación productiva.  
 **Prototipo de referencia:** `cultivate_fuegos_integrados.html`  
 **Referencia aprobada del festejo:** `prueba_fuegos.html`.
@@ -101,7 +101,34 @@ Inmediatamente después de autorizar la creación, y antes de mostrar la tarjeta
 - Sin Service Worker, el botón de instalación automático en Android no está garantizado en todas las versiones de Chrome; siempre debe quedar disponible la alternativa de instrucciones manuales.
 - Evaluar si conviene agregar caché sin conexión (Service Worker) en una fase posterior, dado que hoy cargar la aplicación depende de la red aunque el avance ya guardado no.
 
-## 5. Ruta, estaciones y stickers
+## 5. Otorgamiento de sticker mediante código QR
+
+### 5.1 Propósito
+
+Permitir que la recepcionista otorgue el siguiente sticker de la ruta a una clienta que ya tiene tarjeta, sin depender de contarle manualmente el avance ni de prestarle su propio celular.
+
+### 5.2 Generación del código QR
+
+Desde la misma pantalla "QR Ruta Cultívate" (`qr-creacion-tarjeta-cultivate.html`) usada para la creación de tarjeta, la recepcionista puede generar un segundo código QR con el botón "Generar QR: Otorgar sticker". Este código codifica la URL de `ruta-cultivate.html` con el parámetro `?accion=sticker`.
+
+Igual que el QR de creación, es una URL fija y reutilizable, sin token de un solo uso ni expiración.
+
+### 5.3 Protocolo en el celular de la clienta
+
+Al escanear el código:
+
+- Si la clienta **no tiene tarjeta creada** en ese celular, se le indica que debe crear su tarjeta primero (con el QR de creación) y no se otorga nada.
+- Si la clienta **ya tiene tarjeta**, se le pide el código de autorización — el mismo valor fijo de prueba que se usa para crear la tarjeta (ver 4.3) — con el mismo aviso de entregar el celular a la persona a cargo del salón.
+- Un código incorrecto muestra un aviso de error y permite reintentar. Cancelar no otorga nada.
+- Con el código correcto, se otorga el siguiente sticker disponible reutilizando la misma lógica de entrega ya implementada (ver 7): si corresponde premio, se ejecuta el festejo descrito en la sección 8. El parámetro `?accion=sticker` se retira de la URL al finalizar.
+
+### 5.4 Pendiente de definir
+
+- Reemplazar el código de autorización fijo por un mecanismo real antes de producción (mismo pendiente que 4.6).
+- Definir si corresponde un único QR de "otorgar sticker" reutilizable para todas las clientas, o uno distinto por visita o por clienta.
+- Definir qué debe pasar si la clienta ya completó todas las estaciones, o si su tarjeta está vencida, al escanear este QR. Hoy no se muestra ningún aviso adicional en esos casos: se aplica la misma validación silenciosa que ya tenía el botón de prueba "Asignar premio".
+
+## 6. Ruta, estaciones y stickers
 
 El prototipo implementa tres estaciones consecutivas. Cada estación tiene un tramo de ruta asociado y un sticker. Los tramos se identifican como `b1`, `b2` y `b3`.
 
@@ -113,7 +140,7 @@ El prototipo implementa tres estaciones consecutivas. Cada estación tiene un tr
 
 Las posiciones son coordenadas del prototipo, no una definición de estaciones comerciales adicionales. El símbolo provisional del sticker es `✿`; su arte definitivo queda por confirmar.
 
-## 6. Secuencia de entrega de un sticker
+## 7. Secuencia de entrega de un sticker
 
 1. Recibir una acción válida para ganar el siguiente sticker. En el prototipo la acción proviene de un botón de prueba.
 2. Bloquear nuevas entregas, giro y reinicio mientras la secuencia esté en curso.
@@ -126,13 +153,13 @@ Las posiciones son coordenadas del prototipo, no una definición de estaciones c
 
 No deben entregarse dos stickers por pulsaciones repetidas durante una animación. En el prototipo, después del tercer sticker se deshabilita la entrega de más stickers.
 
-## 7. Festejo de premio — efecto aprobado
+## 8. Festejo de premio — efecto aprobado
 
 **Requisito esencial:** fuegos artificiales animados en tiempo real. No usar una fotografía, video, GIF ni una imagen estática como sustituto del efecto.
 
 La referencia visual aprobada es la prueba independiente `prueba_fuegos.html`: cohetes ascendentes, explosiones grandes y densas, partículas multicolores, estelas luminosas y desvanecimiento gradual. El efecto debe sentirse abundante y ocupar visualmente la tarjeta.
 
-### 7.1 Disparo y duración
+### 8.1 Disparo y duración
 
 En el prototipo, la estación 3 otorga un premio. Tras colocar el sticker se espera aproximadamente 650 ms y comienza el festejo, que dura 5.000 ms. El mensaje es:
 
@@ -141,13 +168,13 @@ En el prototipo, la estación 3 otorga un premio. Tras colocar el sticker se esp
 
 Al terminar, desaparece la capa del festejo y vuelve a quedar visible la tarjeta con sus tres stickers y tramos encendidos. No se exige sonido.
 
-### 7.2 Implementación de referencia
+### 8.2 Implementación de referencia
 
 Canvas 2D y JavaScript, con `requestAnimationFrame`. La integración crea temporalmente una capa oscura sobre el rectángulo de la tarjeta, dibuja cohetes y partículas con composición luminosa y elimina la capa al finalizar. El prototipo lanza pares de cohetes aproximadamente cada 350 ms durante la primera parte del festejo y genera 240 partículas por explosión. Estos valores son parámetros de implementación ajustables: prevalecen la apariencia aprobada y la duración.
 
 La capa oscura es una decisión del prototipo, no una aprobación independiente del diseño final. Debe comprobarse su alineación al cambiar orientación, desplazar la página o redimensionar la ventana.
 
-## 8. Controles del prototipo
+## 9. Controles del prototipo
 
 - **Ver mi ruta / Ver enunciado:** gira la tarjeta.
 - **Ganar sticker 1, 2 o 3:** simula la entrega secuencial.
@@ -156,56 +183,58 @@ La capa oscura es una decisión del prototipo, no una aprobación independiente 
 
 Estos controles sirven para probar el diseño. No constituyen una interfaz autorizada para que una clienta se asigne premios. El reinicio del prototipo no define una política de eliminación de datos reales.
 
-## 9. Datos y persistencia
+En la implementación actual del repositorio, el equivalente productivo de "Ganar sticker" ya no es un botón de prueba: es el QR de otorgar sticker descrito en la sección 5, con autorización de la persona a cargo del salón.
 
-### 9.1 Situación actual
+## 10. Datos y persistencia
+
+### 10.1 Situación actual
 
 La tarjeta completa, incluidos los datos de creación (alias, celular y fechas; ver 4.4), se guarda en IndexedDB. El avance se recupera al volver a abrir la aplicación en el mismo navegador y origen. No existe todavía sincronización con Google Sheets.
 
-### 9.2 Objetivo previsto
+### 10.2 Objetivo previsto
 
 La persistencia local debe distinguirse de una copia de seguridad: borrar datos del navegador, cambiar de dispositivo u origen impide recuperar los registros locales.
 
 Se prevé sincronización futura con Google Sheets. Aún no están definidos el esquema, el mecanismo de autenticación, la fuente de verdad, la frecuencia de sincronización ni la resolución de conflictos.
 
-### 9.3 Modelo conceptual propuesto, no aprobado
+### 10.3 Modelo conceptual propuesto, no aprobado
 
 Como base de diseño, considerar además de lo ya implementado en 4.4: identificador único de tarjeta, identificador de clienta, versión de campaña, estación, fecha de entrega, identificador único del evento, estado de premio y estado de sincronización. Registrar entregas como eventos permitiría detectar duplicados y reconstruir el avance. Este modelo requiere validación antes de implementarse.
 
-### 9.4 Eliminación de tarjeta
+### 10.4 Eliminación de tarjeta
 
 Existe un control "Eliminar tarjeta", distinto de "Reiniciar". "Reiniciar" conserva el alias y el celular y solo borra el avance (stickers, tramos y fechas de progreso). "Eliminar tarjeta" borra el registro completo de IndexedDB: alias, celular, fechas y avance — no queda ningún rastro de la tarjeta después de usarlo.
 
 Requiere el mismo código de autorización que la creación (ver 4.3), en un paso de confirmación que advierte que la acción no se puede deshacer. Un código incorrecto no borra nada; cancelar tampoco.
 
-Esta acción solo actúa sobre el almacenamiento local del navegador y dispositivo donde se ejecuta: debe realizarse desde el propio celular de la clienta. El salón no tiene, hoy, ninguna forma de eliminar remotamente una tarjeta desde otro equipo, porque no existe backend ni sincronización (ver 9.1).
+Esta acción solo actúa sobre el almacenamiento local del navegador y dispositivo donde se ejecuta: debe realizarse desde el propio celular de la clienta. El salón no tiene, hoy, ninguna forma de eliminar remotamente una tarjeta desde otro equipo, porque no existe backend ni sincronización (ver 10.1).
 
-## 10. Reglas comerciales pendientes
+## 11. Reglas comerciales pendientes
 
 Definir expresamente antes de producción:
 
 - Qué compra, servicio, monto o visita permite obtener un sticker.
-- Quién autoriza la entrega y cómo se verifica.
-- Quién puede generar un código QR de creación de tarjeta, y cómo se reemplazará el código de autorización fijo del prototipo (ver 4.5) antes de producción.
+- Quién autoriza la entrega y cómo se verifica (hoy, el mismo código fijo de prueba del QR de creación; ver 5.3).
+- Quién puede generar un código QR de creación de tarjeta, y cómo se reemplazará el código de autorización fijo del prototipo (ver 4.6) antes de producción.
 - Si existe una sola ruta por clienta o varias campañas simultáneas.
 - Cuántas estaciones tiene la ruta completa y cuáles otorgan premios.
 - Contenido, disponibilidad, vigencia y condiciones de cada premio.
 - Diferencia entre premio ganado y premio canjeado; responsable del canje.
 - Reglas para anulaciones, devoluciones, correcciones y reinicios.
 - Qué ocurre al completar la ruta, perder el dispositivo o cambiar de navegador.
-- En qué casos corresponde eliminar una tarjeta por completo (ver 9.4) en lugar de solo reiniciar su avance, y quién lo autoriza en producción.
+- En qué casos corresponde eliminar una tarjeta por completo (ver 10.4) en lugar de solo reiniciar su avance, y quién lo autoriza en producción.
 
 No se debe interpretar el límite de tres estaciones del prototipo como una regla definitiva de la campaña.
 
-## 11. Seguridad y privacidad — requisitos propuestos
+## 12. Seguridad y privacidad — requisitos propuestos
 
 Separar la vista de clienta de las acciones autorizadas del salón. No confiar exclusivamente en un contador local para acreditar premios con valor comercial. Validar entregas y canjes en un componente controlado por el negocio cuando se habilite operación real. Evitar credenciales privadas dentro del HTML. Definir acceso, respaldo, conservación y eliminación de datos personales, así como un registro de cambios y protección contra duplicados. Estas medidas no están implementadas en el prototipo.
 
-## 12. Compatibilidad y experiencia móvil
+## 13. Compatibilidad y experiencia móvil
 
 Probar al menos en Chrome para Android, Samsung Internet y Safari para iPhone. Verificar giro, alineación, interacción táctil, legibilidad, fluidez de Canvas, consumo de recursos y recuperación del estado cuando exista persistencia. Como mejora propuesta, respetar la preferencia de movimiento reducido y ofrecer una confirmación de premio accesible sin depender de la animación.
 
-## 13. Criterios de aceptación
+## 14. Criterios de aceptación
 
 - [ ] El arte de ambas caras mantiene sus proporciones y no se recorta indebidamente.
 - [ ] El giro funciona con toque y control explícito, sin alterar el avance.
@@ -228,8 +257,11 @@ Probar al menos en Chrome para Android, Samsung Internet y Safari para iPhone. V
 - [x] Un código de autorización incorrecto, o cancelar, no borra nada al intentar eliminar una tarjeta.
 - [x] Tras autorizar la creación, se ofrece agregar el ícono a la pantalla de inicio, con instrucciones distintas para Android/Chrome e iPhone/Safari.
 - [ ] Evaluar e implementar caché sin conexión (Service Worker) si se decide que cargar la aplicación tampoco debe depender de la red.
+- [x] El QR de otorgar sticker, en una clienta sin tarjeta, no otorga nada y le pide crear la tarjeta primero.
+- [x] El QR de otorgar sticker, en una clienta con tarjeta, exige el mismo código de autorización que la creación antes de entregar el sticker.
+- [x] Un código de autorización incorrecto, o cancelar, no otorga ningún sticker al escanear ese QR.
 
-## 14. Limitaciones y trazabilidad
+## 15. Limitaciones y trazabilidad
 
 Esta especificación consolida las decisiones conversadas y la inspección del código de `cultivate_fuegos_integrados.html`. No certifica que el prototipo haya superado pruebas visuales o funcionales en dispositivos reales. El efecto independiente fue aprobado por el usuario; la integración completa sigue pendiente de validación. Las propuestas de modelo de datos, seguridad y accesibilidad se incluyen para revisión y no se presentan como decisiones ya tomadas. No se inspeccionó el archivo fuente de Illustrator ni se verificó una conexión operativa con Google Sheets.
 
@@ -238,3 +270,5 @@ La sección 4 se agregó el 1 de diciembre de 2026, a partir de la implementaci�
 La sección 9.4 se agregó el mismo día, a partir de la implementación y verificación funcional del control "Eliminar tarjeta" en `ruta-cultivate.html` y `js/ruta-cultivate.js`.
 
 La sección 4.5 se agregó también el mismo día, a partir de la implementación y verificación funcional (detección de Android e iPhone por user agent, en navegador real) del paso para agregar el ícono a la pantalla de inicio, en `ruta-cultivate.html`, `js/ruta-cultivate.js` y `manifest-cultivate.json`. Los íconos se generaron recortando `Docs/logo marca registrada-01.png` (la guirnalda floral, sin texto), con aprobación del usuario sobre el recorte específico.
+
+La sección 5 se agregó el mismo día, a partir de la implementación y verificación funcional del QR para otorgar sticker, en `qr-creacion-tarjeta-cultivate.html`, `js/qr-creacion-tarjeta-cultivate.js`, `ruta-cultivate.html` y `js/ruta-cultivate.js`. La decisión de no otorgar nada cuando la clienta no tiene tarjeta (5.3) fue un criterio técnico razonable, no una regla de negocio confirmada; queda sujeta a corrección.
