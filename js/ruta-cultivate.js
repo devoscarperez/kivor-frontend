@@ -41,21 +41,9 @@
     { src: "assets/images/cultivate/hoja-07.png", x: 75.2, y: 69.1, w: 8.4 }
   ];
 
-  // Mes real (1-12) -> estación del año (Chile) + forma de sticker. Color de temporada se aplica por CSS.
-  var MES_INFO = {
-    12: { estacion: "verano", forma: "petalo" },
-    1: { estacion: "verano", forma: "loto" },
-    2: { estacion: "verano", forma: "peonia" },
-    3: { estacion: "otono", forma: "petalo" },
-    4: { estacion: "otono", forma: "loto" },
-    5: { estacion: "otono", forma: "peonia" },
-    6: { estacion: "invierno", forma: "petalo" },
-    7: { estacion: "invierno", forma: "loto" },
-    8: { estacion: "invierno", forma: "peonia" },
-    9: { estacion: "primavera", forma: "petalo" },
-    10: { estacion: "primavera", forma: "loto" },
-    11: { estacion: "primavera", forma: "peonia" }
-  };
+  // Las 3 formas originales del arte, una por una y sin repetir; al llegar
+  // a la tercera se vuelve a empezar en el mismo orden (idx % 3).
+  var FORMAS = ["petalo", "loto", "peonia"];
 
   // Lista de placeholder — reemplazar por la lista real cuando exista.
   var FRASES = [
@@ -259,7 +247,7 @@
       });
 
       var flota = document.createElement("div");
-      flota.className = "cv-sticker-float cv-sticker--" + dato.estacionAnio;
+      flota.className = "cv-sticker-float";
       flota.style.animationDelay = (idx % 5 * 0.4) + "s";
 
       var img = document.createElement("img");
@@ -441,15 +429,11 @@
     var idx = siguienteEstacionLibre(tarjetaActual);
     if (idx === -1) { renderEstado(tarjetaActual); return; }
 
-    var mes = mesActual();
-    var mesNum = parseInt(mes.split("-")[1], 10);
-    var info = MES_INFO[mesNum];
     var pos = STATIONS[idx];
 
     tarjetaActual.estaciones[idx] = {
-      mes: mes,
-      estacionAnio: info.estacion,
-      forma: info.forma
+      mes: mesActual(),
+      forma: FORMAS[idx % FORMAS.length]
     };
 
     els.btnPremio.disabled = true;

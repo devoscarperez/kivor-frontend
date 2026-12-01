@@ -176,12 +176,6 @@
   100% { transform: translate(0, 0)      rotate(0deg)  scale(1); }
 }
 
-/* temporadas: recoloreado vía filtro CSS sobre el arte base */
-.cv-sticker-float.cv-sticker--verano img     { filter: none; }
-.cv-sticker-float.cv-sticker--otono img      { filter: hue-rotate(25deg) saturate(1.1) brightness(0.92); }
-.cv-sticker-float.cv-sticker--invierno img   { filter: hue-rotate(170deg) saturate(0.55) brightness(0.95); }
-.cv-sticker-float.cv-sticker--primavera img  { filter: hue-rotate(90deg) saturate(1.1) brightness(1.03); }
-
 /* --- Hojas ambientales --- */
 
 .cv-hoja {
