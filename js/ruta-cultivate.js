@@ -126,7 +126,7 @@
 
   function timestampActual() {
     var d = new Date();
-    return hoyISO() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    return hoyISO() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
   }
 
   function sumarUnAnio(mesISO) {
@@ -216,6 +216,15 @@
     els.inputEliminarAuth = document.getElementById("cvInputEliminarAuth");
     els.eliminarAuthError = document.getElementById("cvEliminarAuthError");
     els.btnEliminarCancelar = document.getElementById("btnEliminarCancelar");
+    els.metaHotzone = document.getElementById("cvMetaHotzone");
+    els.metaOverlay = document.getElementById("cvMetaOverlay");
+    els.formMetaAuth = document.getElementById("cvFormMetaAuth");
+    els.inputMetaAuth = document.getElementById("cvInputMetaAuth");
+    els.metaAuthError = document.getElementById("cvMetaAuthError");
+    els.btnMetaAuthCancelar = document.getElementById("btnMetaAuthCancelar");
+    els.panelMeta = document.getElementById("cvPanelMeta");
+    els.metaLista = document.getElementById("cvMetaLista");
+    els.btnMetaCerrar = document.getElementById("btnMetaCerrar");
     els.stickerOverlay = document.getElementById("cvStickerOverlay");
     els.panelStickerSinTarjeta = document.getElementById("cvPanelStickerSinTarjeta");
     els.btnStickerSinTarjetaCerrar = document.getElementById("btnStickerSinTarjetaCerrar");
@@ -570,7 +579,10 @@
 
     tarjetaActual.estaciones[idx] = {
       mes: mesActual(),
-      forma: FORMAS[idx % FORMAS.length]
+      forma: FORMAS[idx % FORMAS.length],
+      timestamp: timestampActual(),
+      estacion: pos.numero,
+      premio: pos.premio
     };
 
     els.btnPremio.disabled = true;
@@ -681,6 +693,77 @@
     onAsignarPremio();
   }
 
+  // ---------- Visor de metadatos (doble tap sobre alias/vigencia) ----------
+
+  function mostrarAuthMeta() {
+    if (!tarjetaActual) return;
+    els.formMetaAuth.reset();
+    els.metaAuthError.hidden = true;
+    els.panelMeta.hidden = true;
+    els.formMetaAuth.hidden = false;
+    els.metaOverlay.hidden = false;
+  }
+
+  function ocultarMeta() {
+    els.metaOverlay.hidden = true;
+  }
+
+  function filaMeta(label, valor) {
+    var fila = document.createElement("div");
+    fila.className = "cv-meta-fila";
+    var lbl = document.createElement("span");
+    lbl.className = "cv-meta-label";
+    lbl.textContent = label;
+    var val = document.createElement("span");
+    val.className = "cv-meta-valor";
+    val.textContent = valor;
+    fila.appendChild(lbl);
+    fila.appendChild(val);
+    return fila;
+  }
+
+  function mostrarPanelMeta() {
+    var t = tarjetaActual;
+    els.metaLista.innerHTML = "";
+
+    els.metaLista.appendChild(filaMeta("Alias", t.alias || "(sin alias)"));
+    els.metaLista.appendChild(filaMeta("Celular", t.celular || "(sin celular)"));
+    els.metaLista.appendChild(filaMeta("Creación (mes)", t.fechaInicioMes));
+    els.metaLista.appendChild(filaMeta("Vencimiento (mes)", t.fechaTerminoMes));
+    els.metaLista.appendChild(filaMeta("Timestamp creación", t.fechaCreacionTimestamp || "(sin dato)"));
+
+    var subtitulo = document.createElement("h3");
+    subtitulo.className = "cv-meta-subtitulo";
+    subtitulo.textContent = "Stickers entregados";
+    els.metaLista.appendChild(subtitulo);
+
+    var huboAlguno = false;
+    t.estaciones.forEach(function (dato, idx) {
+      if (!dato) return;
+      huboAlguno = true;
+      var estacionNum = dato.estacion || (idx + 1);
+      var detalle = "Estación " + estacionNum + (dato.premio ? " · con premio" : " · sin premio") + " — " + (dato.timestamp || "(sin timestamp)");
+      els.metaLista.appendChild(filaMeta("Sticker " + (idx + 1), detalle));
+    });
+    if (!huboAlguno) {
+      els.metaLista.appendChild(filaMeta("Stickers", "Aún no se ha entregado ninguno"));
+    }
+
+    els.formMetaAuth.hidden = true;
+    els.panelMeta.hidden = false;
+  }
+
+  function onSubmitMetaAuth(e) {
+    e.preventDefault();
+    if (els.inputMetaAuth.value !== AUTH_CODE_CREACION) {
+      els.metaAuthError.hidden = false;
+      els.inputMetaAuth.value = "";
+      els.inputMetaAuth.focus();
+      return;
+    }
+    mostrarPanelMeta();
+  }
+
   // ---------- Boot ----------
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -703,6 +786,22 @@
     els.formStickerAuth.addEventListener("submit", onSubmitStickerAuth);
     els.btnStickerCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
     els.btnStickerSinTarjetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
+
+    els.formMetaAuth.addEventListener("submit", onSubmitMetaAuth);
+    els.btnMetaAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
+    els.btnMetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
+
+    var ultimoTapMeta = 0;
+    els.metaHotzone.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var ahora = Date.now();
+      if (ahora - ultimoTapMeta < 350) {
+        ultimoTapMeta = 0;
+        mostrarAuthMeta();
+      } else {
+        ultimoTapMeta = ahora;
+      }
+    });
 
     els.formDatos.addEventListener("submit", onSubmitDatos);
     els.formAuth.addEventListener("submit", onSubmitAuth);

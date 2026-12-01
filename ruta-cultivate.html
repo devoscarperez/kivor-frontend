@@ -33,6 +33,7 @@
                     <img class="cv-art" src="assets/images/cultivate/frente.png" alt="Cultívate para florecer">
                     <div class="cv-alias" id="cvAlias"></div>
                     <div class="cv-valida-hasta" id="cvValidaHasta"></div>
+                    <div class="cv-meta-hotzone" id="cvMetaHotzone" aria-hidden="true"></div>
                 </section>
 
                 <!-- CARA 2: ruta -->
@@ -119,6 +120,26 @@
             <button class="cv-btn cv-btn--premio" type="submit">Otorgar sticker</button>
             <button class="cv-btn cv-btn--reset" id="btnStickerCancelar" type="button">Cancelar</button>
         </form>
+
+    </div>
+
+    <!-- Capa de metadatos: doble tap sobre el alias/vigencia en la cara frontal -->
+    <div class="cv-creacion" id="cvMetaOverlay" hidden>
+
+        <form class="cv-creacion-panel" id="cvFormMetaAuth">
+            <h2 class="cv-creacion-titulo">Ver metadatos</h2>
+            <label class="cv-creacion-label" for="cvInputMetaAuth">Código de autorización</label>
+            <input class="cv-creacion-input" id="cvInputMetaAuth" type="password" inputmode="numeric" placeholder="····" required>
+            <p class="cv-creacion-error" id="cvMetaAuthError" hidden>Código incorrecto. Intenta nuevamente.</p>
+            <button class="cv-btn cv-btn--crear" type="submit">Ver</button>
+            <button class="cv-btn cv-btn--reset" id="btnMetaAuthCancelar" type="button">Cancelar</button>
+        </form>
+
+        <div class="cv-creacion-panel cv-meta-panel" id="cvPanelMeta" hidden>
+            <h2 class="cv-creacion-titulo">Metadatos de la tarjeta</h2>
+            <div class="cv-meta-lista" id="cvMetaLista"></div>
+            <button class="cv-btn cv-btn--reset" id="btnMetaCerrar" type="button">Cerrar</button>
+        </div>
 
     </div>
 

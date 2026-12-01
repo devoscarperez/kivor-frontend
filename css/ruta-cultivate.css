@@ -138,6 +138,17 @@
   white-space: nowrap;
 }
 
+/* franja invisible sobre alias/vigencia: doble tap abre el visor de metadatos.
+   Absorbe el tap a propósito (no gira la tarjeta) para que el gesto sea confiable. */
+.cv-meta-hotzone {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 78%;
+  bottom: 4%;
+  cursor: pointer;
+}
+
 .cv-alias {
   position: absolute;
   left: 50%;
@@ -337,6 +348,45 @@
   margin: 0;
   font-size: 13px;
   color: var(--color-error, #991B1B);
+}
+
+.cv-meta-panel {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.cv-meta-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cv-meta-subtitulo {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cv-pink);
+}
+
+.cv-meta-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--color-border-default, #D1D5DB);
+  padding-bottom: 6px;
+}
+
+.cv-meta-label {
+  font-weight: 600;
+  color: var(--color-text-secondary, #555);
+  white-space: nowrap;
+}
+
+.cv-meta-valor {
+  text-align: right;
+  word-break: break-word;
+  color: var(--color-text-primary, #111);
 }
 
 /* --- Festejo: lluvia de flores --- */
