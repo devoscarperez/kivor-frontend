@@ -1,7 +1,7 @@
 # Ruta Cultívate — Especificación funcional y técnica
 
 **Proyecto:** Lindas y Lunáticas  
-**Versión del documento:** 1.1 — 1 de diciembre de 2026 (agrega la sección 4, creación de tarjeta mediante código QR)  
+**Versión del documento:** 1.3 — 1 de diciembre de 2026 (agrega la sección 4, creación de tarjeta mediante código QR; la 4.5, ícono de pantalla de inicio; y la 9.4, eliminación de tarjeta)  
 **Estado:** prototipo visual; no es una aplicación productiva.  
 **Prototipo de referencia:** `cultivate_fuegos_integrados.html`  
 **Referencia aprobada del festejo:** `prueba_fuegos.html`.
@@ -16,6 +16,7 @@ La experiencia está orientada principalmente al celular. El atractivo visual, l
 
 - **Implementado en el prototipo:** tarjeta de dos caras, giro 3D, tres tramos LED, tres stickers, secuencia animada, festejo Canvas y controles de prueba.
 - **Implementado para la creación de tarjeta:** generación de código QR desde una pantalla de recepcionista y protocolo de alta (alias, celular y autorización del salón) que activa la tarjeta en el celular de la clienta y la guarda en IndexedDB. Ver sección 4.
+- **Implementado para el borrado de tarjeta:** acción "Eliminar tarjeta", distinta de "Reiniciar", que borra por completo el registro en IndexedDB (alias, celular y avance) previa autorización. Ver 9.4.
 - **Aprobado visualmente:** efecto de fuegos artificiales de la prueba independiente.
 - **Previsto para la aplicación:** sincronización futura con Google Sheets.
 - **Pendiente de definir:** reglas comerciales, identificación de clientas, autorización para entregar stickers, canje, vigencia, estaciones posteriores y operación multiusuario.
@@ -80,13 +81,25 @@ Al crear la tarjeta se guardan en IndexedDB:
 - Marca de tiempo completa de creación (`AAAA-MM-DD HH:MM`).
 - Fecha de término, calculada como el mismo mes de creación más un año.
 
-### 4.5 Pendiente de definir
+### 4.5 Agregar el ícono a la pantalla de inicio
+
+Inmediatamente después de autorizar la creación, y antes de mostrar la tarjeta, se presenta un paso para que la clienta agregue un acceso directo a su pantalla de inicio, aprovechando que el celular ya está en sus manos en ese momento.
+
+- La aplicación cuenta con un manifest (`manifest-cultivate.json`) e íconos (192×192, 512×512, y un `apple-touch-icon` de 180×180) recortados del logo de la marca registrada (la guirnalda floral, sin el texto "lindas y lunáticas").
+- En Android/Chrome, si el navegador llega a ofrecer el instalador nativo (`beforeinstallprompt`), se muestra un botón que lo dispara directamente.
+- En iPhone/Safari no existe una API para disparar esto por código: se muestran instrucciones en pantalla para que la recepcionista guíe a la clienta (tocar el ícono de compartir y luego "Agregar a pantalla de inicio").
+- Si ninguna de las dos condiciones anteriores aplica, se muestran instrucciones genéricas de respaldo.
+- Este paso no incluye Service Worker ni caché sin conexión: cada vez que se abre la tarjeta, incluso desde el ícono agregado, la página sigue cargándose desde la red. Solo el avance de la clienta ya guardado (ver 9.1) es local y no depende de conexión; cargar la aplicación en sí, sí depende de ella.
+
+### 4.6 Pendiente de definir
 
 - Reemplazar el código de autorización fijo por un mecanismo real de autorización antes de producción.
 - Definir si el código QR debe ser de un solo uso, tener expiración, o llevar un identificador de sesión o de la recepcionista que lo generó.
 - Agregar la entrada de esta pantalla en el menú de Kivor, lo que requiere un cambio en el backend que administra `/api/menu`.
 - Validar el formato del número de celular más allá del placeholder visual.
 - Definir qué ocurre si la clienta cierra la pestaña o pierde conexión entre el ingreso de sus datos y la autorización.
+- Sin Service Worker, el botón de instalación automático en Android no está garantizado en todas las versiones de Chrome; siempre debe quedar disponible la alternativa de instrucciones manuales.
+- Evaluar si conviene agregar caché sin conexión (Service Worker) en una fase posterior, dado que hoy cargar la aplicación depende de la red aunque el avance ya guardado no.
 
 ## 5. Ruta, estaciones y stickers
 
@@ -159,6 +172,14 @@ Se prevé sincronización futura con Google Sheets. Aún no están definidos el 
 
 Como base de diseño, considerar además de lo ya implementado en 4.4: identificador único de tarjeta, identificador de clienta, versión de campaña, estación, fecha de entrega, identificador único del evento, estado de premio y estado de sincronización. Registrar entregas como eventos permitiría detectar duplicados y reconstruir el avance. Este modelo requiere validación antes de implementarse.
 
+### 9.4 Eliminación de tarjeta
+
+Existe un control "Eliminar tarjeta", distinto de "Reiniciar". "Reiniciar" conserva el alias y el celular y solo borra el avance (stickers, tramos y fechas de progreso). "Eliminar tarjeta" borra el registro completo de IndexedDB: alias, celular, fechas y avance — no queda ningún rastro de la tarjeta después de usarlo.
+
+Requiere el mismo código de autorización que la creación (ver 4.3), en un paso de confirmación que advierte que la acción no se puede deshacer. Un código incorrecto no borra nada; cancelar tampoco.
+
+Esta acción solo actúa sobre el almacenamiento local del navegador y dispositivo donde se ejecuta: debe realizarse desde el propio celular de la clienta. El salón no tiene, hoy, ninguna forma de eliminar remotamente una tarjeta desde otro equipo, porque no existe backend ni sincronización (ver 9.1).
+
 ## 10. Reglas comerciales pendientes
 
 Definir expresamente antes de producción:
@@ -172,6 +193,7 @@ Definir expresamente antes de producción:
 - Diferencia entre premio ganado y premio canjeado; responsable del canje.
 - Reglas para anulaciones, devoluciones, correcciones y reinicios.
 - Qué ocurre al completar la ruta, perder el dispositivo o cambiar de navegador.
+- En qué casos corresponde eliminar una tarjeta por completo (ver 9.4) en lugar de solo reiniciar su avance, y quién lo autoriza en producción.
 
 No se debe interpretar el límite de tres estaciones del prototipo como una regla definitiva de la campaña.
 
@@ -202,9 +224,17 @@ Probar al menos en Chrome para Android, Samsung Internet y Safari para iPhone. V
 - [x] El protocolo de creación exige alias, celular y código de autorización antes de activar la tarjeta.
 - [x] Los datos de creación (alias, celular, fechas) quedan guardados en IndexedDB y el alias se ve impreso en la tarjeta.
 - [ ] El código de autorización fijo de prueba se reemplaza por un mecanismo real antes de producción.
+- [x] "Eliminar tarjeta" borra por completo el registro en IndexedDB (alias, celular y avance), a diferencia de "Reiniciar", que solo borra el avance.
+- [x] Un código de autorización incorrecto, o cancelar, no borra nada al intentar eliminar una tarjeta.
+- [x] Tras autorizar la creación, se ofrece agregar el ícono a la pantalla de inicio, con instrucciones distintas para Android/Chrome e iPhone/Safari.
+- [ ] Evaluar e implementar caché sin conexión (Service Worker) si se decide que cargar la aplicación tampoco debe depender de la red.
 
 ## 14. Limitaciones y trazabilidad
 
 Esta especificación consolida las decisiones conversadas y la inspección del código de `cultivate_fuegos_integrados.html`. No certifica que el prototipo haya superado pruebas visuales o funcionales en dispositivos reales. El efecto independiente fue aprobado por el usuario; la integración completa sigue pendiente de validación. Las propuestas de modelo de datos, seguridad y accesibilidad se incluyen para revisión y no se presentan como decisiones ya tomadas. No se inspeccionó el archivo fuente de Illustrator ni se verificó una conexión operativa con Google Sheets.
 
 La sección 4 se agregó el 1 de diciembre de 2026, a partir de la implementación y verificación funcional (en navegador, con datos reales de IndexedDB) de la creación de tarjeta mediante código QR, en `ruta-cultivate.html`, `js/ruta-cultivate.js` y `qr-creacion-tarjeta-cultivate.html`. El código de autorización documentado en 4.3 es un valor fijo de prueba y no debe usarse en producción. Esta especificación conserva, sin resolver, la diferencia ya señalada entre el número de estaciones y el tipo de festejo descritos en las secciones 5 a 7 (prototipo de referencia `cultivate_fuegos_integrados.html`, 3 estaciones y fuegos artificiales) y la implementación actual del repositorio (15 estaciones y festejo de lluvia de flores); esa discrepancia sigue pendiente de decisión por el negocio.
+
+La sección 9.4 se agregó el mismo día, a partir de la implementación y verificación funcional del control "Eliminar tarjeta" en `ruta-cultivate.html` y `js/ruta-cultivate.js`.
+
+La sección 4.5 se agregó también el mismo día, a partir de la implementación y verificación funcional (detección de Android e iPhone por user agent, en navegador real) del paso para agregar el ícono a la pantalla de inicio, en `ruta-cultivate.html`, `js/ruta-cultivate.js` y `manifest-cultivate.json`. Los íconos se generaron recortando `Docs/logo marca registrada-01.png` (la guirnalda floral, sin texto), con aprobación del usuario sobre el recorte específico.
