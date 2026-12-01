@@ -244,7 +244,10 @@
       anchor.className = "cv-sticker" + (pos.premio ? " cv-sticker--premio" : "");
       anchor.style.left = pos.x + "%";
       anchor.style.top = pos.y + "%";
-      anchor.addEventListener("click", function () { golpearSticker(anchor); });
+      anchor.addEventListener("click", function (e) {
+        e.stopPropagation();
+        golpearSticker(anchor);
+      });
 
       var flota = document.createElement("div");
       flota.className = "cv-sticker-float cv-sticker--" + dato.estacionAnio;
