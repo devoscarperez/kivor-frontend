@@ -9,6 +9,7 @@
   var RECORD_KEY = "actual";
   var TOTAL_ESTACIONES = 15;
   var ESTACIONES_PREMIO = [3, 6, 9, 12, 15];
+  var AUTH_CODE_CREACION = "2964";
 
   // Posición (%) de cada estación sobre el arte del dorso (1837x2994), ya extraída del arte real.
   var STATIONS = [
@@ -114,6 +115,11 @@
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
   }
 
+  function timestampActual() {
+    var d = new Date();
+    return hoyISO() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
   function sumarUnAnio(mesISO) {
     var partes = mesISO.split("-");
     var anio = parseInt(partes[0], 10) + 1;
@@ -127,12 +133,15 @@
 
   // ---------- Modelo ----------
 
-  function tarjetaNueva() {
+  function tarjetaNueva(alias, celular) {
     var inicioCompleto = hoyISO();
     var inicioMes = inicioCompleto.slice(0, 7);
     return {
+      alias: alias || "",
+      celular: celular || "",
       fechaInicioCompleta: inicioCompleto,
       fechaInicioMes: inicioMes,
+      fechaCreacionTimestamp: timestampActual(),
       fechaTerminoMes: sumarUnAnio(inicioMes),
       estaciones: new Array(TOTAL_ESTACIONES).fill(null),
       fraseEntregadaPorEstacion: {},
@@ -180,6 +189,14 @@
     els.festejo = document.getElementById("cvFestejo");
     els.canvas = document.getElementById("cvCanvasFlores");
     els.fraseRegalo = document.getElementById("cvFraseRegalo");
+    els.alias = document.getElementById("cvAlias");
+    els.creacion = document.getElementById("cvCreacion");
+    els.formDatos = document.getElementById("cvFormDatos");
+    els.formAuth = document.getElementById("cvFormAuth");
+    els.inputAlias = document.getElementById("cvInputAlias");
+    els.inputCelular = document.getElementById("cvInputCelular");
+    els.inputAuth = document.getElementById("cvInputAuth");
+    els.authError = document.getElementById("cvAuthError");
   }
 
   function renderHojas() {
@@ -275,6 +292,7 @@
     if (!tarjeta) {
       els.estado.textContent = "Sin tarjeta";
       els.progreso.textContent = "0 / " + TOTAL_ESTACIONES + " estaciones";
+      els.alias.textContent = "";
       els.validaHasta.textContent = "";
       els.vencida.hidden = true;
       els.btnCrear.disabled = false;
@@ -288,6 +306,7 @@
     var vigente = estaVigente(tarjeta);
 
     els.progreso.textContent = ganadas + " / " + TOTAL_ESTACIONES + " estaciones";
+    els.alias.textContent = tarjeta.alias || "";
     els.validaHasta.textContent = "Válida hasta: " + formatoMesAnio(tarjeta.fechaTerminoMes);
     els.estado.textContent = vigente ? "Tarjeta activa" : "Tarjeta vencida";
 
@@ -407,6 +426,7 @@
 
   var db;
   var tarjetaActual = null;
+  var datosCreacionTemp = null;
 
   function cargarYRenderizar() {
     return getTarjeta(db).then(function (t) {
@@ -415,9 +435,55 @@
     });
   }
 
-  function onCrearTarjeta() {
-    tarjetaActual = tarjetaNueva();
+  // ---------- Protocolo de creación (QR o botón de prueba) ----------
+
+  function mostrarProtocoloCreacion() {
+    els.formDatos.reset();
+    els.formAuth.reset();
+    els.formAuth.hidden = true;
+    els.authError.hidden = true;
+    els.formDatos.hidden = false;
+    els.creacion.hidden = false;
+  }
+
+  function ocultarProtocoloCreacion() {
+    els.creacion.hidden = true;
+  }
+
+  function limpiarParametroCreacion() {
+    var url = new URL(window.location.href);
+    if (url.searchParams.has("accion")) {
+      url.searchParams.delete("accion");
+      window.history.replaceState({}, "", url.pathname + (url.search ? "?" + url.searchParams.toString() : "") + url.hash);
+    }
+  }
+
+  function onSubmitDatos(e) {
+    e.preventDefault();
+    datosCreacionTemp = {
+      alias: els.inputAlias.value.trim(),
+      celular: els.inputCelular.value.trim()
+    };
+    els.formDatos.hidden = true;
+    els.authError.hidden = true;
+    els.inputAuth.value = "";
+    els.formAuth.hidden = false;
+    els.inputAuth.focus();
+  }
+
+  function onSubmitAuth(e) {
+    e.preventDefault();
+    if (els.inputAuth.value !== AUTH_CODE_CREACION) {
+      els.authError.hidden = false;
+      els.inputAuth.value = "";
+      els.inputAuth.focus();
+      return;
+    }
+
+    tarjetaActual = tarjetaNueva(datosCreacionTemp.alias, datosCreacionTemp.celular);
     saveTarjeta(db, tarjetaActual).then(function () {
+      ocultarProtocoloCreacion();
+      limpiarParametroCreacion();
       renderEstado(tarjetaActual);
     });
   }
@@ -472,7 +538,9 @@
   }
 
   function onReiniciar() {
-    tarjetaActual = tarjetaNueva();
+    var alias = tarjetaActual ? tarjetaActual.alias : "";
+    var celular = tarjetaActual ? tarjetaActual.celular : "";
+    tarjetaActual = tarjetaNueva(alias, celular);
     saveTarjeta(db, tarjetaActual).then(function () {
       renderEstado(tarjetaActual);
     });
@@ -490,13 +558,21 @@
     });
     els.flipBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleFlip(); });
 
-    els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); onCrearTarjeta(); });
+    els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); mostrarProtocoloCreacion(); });
     els.btnPremio.addEventListener("click", function (e) { e.stopPropagation(); onAsignarPremio(); });
     els.btnReset.addEventListener("click", function (e) { e.stopPropagation(); onReiniciar(); });
+
+    els.formDatos.addEventListener("submit", onSubmitDatos);
+    els.formAuth.addEventListener("submit", onSubmitAuth);
 
     openDb().then(function (database) {
       db = database;
       return cargarYRenderizar();
+    }).then(function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("accion") === "crear" && !tarjetaActual) {
+        mostrarProtocoloCreacion();
+      }
     });
   });
 })();

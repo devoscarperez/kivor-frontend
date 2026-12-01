@@ -1,0 +1,51 @@
+.app-qrc {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.qrc-contenido {
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.qrc-aviso {
+    font-size: 13px;
+    color: var(--color-text-muted, #666);
+    margin-bottom: 16px;
+}
+
+.qrc-acciones {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.qrc-qr-wrapper {
+    width: 100%;
+    max-width: 320px;
+    margin: 24px auto 0 auto;
+    text-align: center;
+}
+
+.qrc-qr-canvas {
+    display: inline-block;
+    max-width: 100%;
+    border-radius: var(--radius-default, 14px);
+    box-shadow: var(--shadow-soft, 0 10px 30px rgba(0,0,0,.08));
+    overflow: hidden;
+    line-height: 0;
+}
+
+.qrc-qr-canvas img,
+.qrc-qr-canvas canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+.qrc-qr-nota {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--color-text-secondary, #555);
+}

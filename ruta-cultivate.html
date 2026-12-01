@@ -25,6 +25,7 @@
                 <!-- CARA 1: enunciado -->
                 <section class="cv-face cv-face--front">
                     <img class="cv-art" src="assets/images/cultivate/frente.png" alt="Cultívate para florecer">
+                    <div class="cv-alias" id="cvAlias"></div>
                     <div class="cv-valida-hasta" id="cvValidaHasta"></div>
                 </section>
 
@@ -50,6 +51,29 @@
         <div class="cv-progreso" id="cvProgreso">0 / 15 estaciones</div>
 
     </main>
+
+    <!-- Capa de creación de tarjeta: llega desde el QR con ?accion=crear -->
+    <div class="cv-creacion" id="cvCreacion" hidden>
+
+        <form class="cv-creacion-panel" id="cvFormDatos">
+            <h2 class="cv-creacion-titulo">Crear tu tarjeta Cultívate</h2>
+            <label class="cv-creacion-label" for="cvInputAlias">Alias</label>
+            <input class="cv-creacion-input" id="cvInputAlias" type="text" placeholder="Ej: Caro" required>
+            <label class="cv-creacion-label" for="cvInputCelular">Celular</label>
+            <input class="cv-creacion-input" id="cvInputCelular" type="tel" placeholder="+56 9 XXXX XXXX" required>
+            <button class="cv-btn cv-btn--crear" type="submit">Continuar</button>
+        </form>
+
+        <form class="cv-creacion-panel" id="cvFormAuth" hidden>
+            <h2 class="cv-creacion-titulo">Autorización</h2>
+            <p class="cv-creacion-nota">Entrega el celular a la persona a cargo del salón para que ingrese el código de autorización.</p>
+            <label class="cv-creacion-label" for="cvInputAuth">Código de autorización</label>
+            <input class="cv-creacion-input" id="cvInputAuth" type="password" inputmode="numeric" placeholder="····" required>
+            <p class="cv-creacion-error" id="cvAuthError" hidden>Código incorrecto. Intenta nuevamente.</p>
+            <button class="cv-btn cv-btn--crear" type="submit">Activar tarjeta</button>
+        </form>
+
+    </div>
 
     <!-- Capa de festejo: lluvia de flores -->
     <div class="cv-festejo" id="cvFestejo" hidden>
