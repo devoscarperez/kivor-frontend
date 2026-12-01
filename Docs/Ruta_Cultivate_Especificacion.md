@@ -1,7 +1,7 @@
 # Ruta Cultívate — Especificación funcional y técnica
 
 **Proyecto:** Lindas y Lunáticas  
-**Versión del documento:** 1.4 — 1 de diciembre de 2026 (agrega la sección 4, creación de tarjeta mediante código QR, con 4.5 ícono de pantalla de inicio; la sección 5, otorgamiento de sticker mediante código QR; y la 10.4, eliminación de tarjeta)  
+**Versión del documento:** 1.5 — 1 de diciembre de 2026 (agrega la sección 4, creación de tarjeta mediante código QR, con 4.5 ícono de pantalla de inicio; la sección 5, otorgamiento de sticker mediante código QR; y en la 10, eliminación de tarjeta (10.4), registro detallado por sticker (10.5) y visor de metadatos (10.6))  
 **Estado:** prototipo visual; no es una aplicación productiva.  
 **Prototipo de referencia:** `cultivate_fuegos_integrados.html`  
 **Referencia aprobada del festejo:** `prueba_fuegos.html`.
@@ -78,7 +78,7 @@ Al crear la tarjeta se guardan en IndexedDB:
 - Alias de la clienta.
 - Número de celular ingresado por la clienta.
 - Fecha de creación, en formato de mes (`AAAA-MM`).
-- Marca de tiempo completa de creación (`AAAA-MM-DD HH:MM`).
+- Marca de tiempo completa de creación (`AAAA-MM-DD HH:MM:SS`, 24 horas).
 - Fecha de término, calculada como el mismo mes de creación más un año.
 
 ### 4.5 Agregar el ícono a la pantalla de inicio
@@ -209,6 +209,26 @@ Requiere el mismo código de autorización que la creación (ver 4.3), en un pas
 
 Esta acción solo actúa sobre el almacenamiento local del navegador y dispositivo donde se ejecuta: debe realizarse desde el propio celular de la clienta. El salón no tiene, hoy, ninguna forma de eliminar remotamente una tarjeta desde otro equipo, porque no existe backend ni sincronización (ver 10.1).
 
+### 10.5 Registro detallado por sticker entregado
+
+Cada sticker entregado (por el botón de prueba o por el QR de otorgar sticker, ver sección 5) guarda, además del mes y la forma del arte:
+
+- Marca de tiempo completa de la entrega (`AAAA-MM-DD HH:MM:SS`, 24 horas).
+- Número de estación que completó ese sticker.
+- Si esa estación otorga premio o no.
+
+Esto permite reconstruir cuándo y en qué circunstancias se entregó cada sticker, sin depender solo de la posición del sticker dentro del arreglo de estaciones.
+
+### 10.6 Visor de metadatos
+
+Existe un visor oculto, pensado para uso interno del salón, que muestra alias, celular, fechas de creación y vencimiento, el timestamp completo de creación, y el detalle de cada sticker entregado (estación, si fue con premio, y su timestamp; ver 10.5).
+
+Se activa con un doble tap sobre una franja invisible ubicada en la zona del alias y la fecha de vigencia, en la cara de presentación. Esa franja es más grande que el propio texto, para que el gesto sea confiable, pero a cambio nunca gira la tarjeta al tocarla —ni con un toque simple ni con dos—, aunque esté dentro del área que normalmente activa el giro.
+
+Pide el mismo código de autorización que la creación de tarjeta y el otorgamiento de sticker (ver 4.3). Un código incorrecto muestra un aviso de error y permite reintentar; "Cancelar" no muestra nada. Si el celular no tiene tarjeta creada, el doble tap no hace nada.
+
+Pendiente de definir: si este visor debe requerir un código distinto al de creación y otorgamiento de sticker, dado que expone datos más sensibles (el celular completo de la clienta y su historial); y si debe ofrecer alguna forma de exportar o copiar esos datos.
+
 ## 11. Reglas comerciales pendientes
 
 Definir expresamente antes de producción:
@@ -223,6 +243,7 @@ Definir expresamente antes de producción:
 - Reglas para anulaciones, devoluciones, correcciones y reinicios.
 - Qué ocurre al completar la ruta, perder el dispositivo o cambiar de navegador.
 - En qué casos corresponde eliminar una tarjeta por completo (ver 10.4) en lugar de solo reiniciar su avance, y quién lo autoriza en producción.
+- Si el visor de metadatos (ver 10.6) debe requerir un código distinto al de creación y otorgamiento de sticker, dado que expone el celular completo de la clienta.
 
 No se debe interpretar el límite de tres estaciones del prototipo como una regla definitiva de la campaña.
 
@@ -260,6 +281,10 @@ Probar al menos en Chrome para Android, Samsung Internet y Safari para iPhone. V
 - [x] El QR de otorgar sticker, en una clienta sin tarjeta, no otorga nada y le pide crear la tarjeta primero.
 - [x] El QR de otorgar sticker, en una clienta con tarjeta, exige el mismo código de autorización que la creación antes de entregar el sticker.
 - [x] Un código de autorización incorrecto, o cancelar, no otorga ningún sticker al escanear ese QR.
+- [x] El timestamp de creación se guarda con segundos (`AAAA-MM-DD HH:MM:SS`).
+- [x] Cada sticker entregado guarda su propio timestamp, número de estación y si fue con premio.
+- [x] El visor de metadatos se activa con doble tap sobre la zona de alias/vigencia, sin girar la tarjeta, y exige el código de autorización.
+- [x] Sin tarjeta creada, el doble tap sobre esa zona no abre el visor.
 
 ## 15. Limitaciones y trazabilidad
 
@@ -267,8 +292,10 @@ Esta especificación consolida las decisiones conversadas y la inspección del c
 
 La sección 4 se agregó el 1 de diciembre de 2026, a partir de la implementación y verificación funcional (en navegador, con datos reales de IndexedDB) de la creación de tarjeta mediante código QR, en `ruta-cultivate.html`, `js/ruta-cultivate.js` y `qr-creacion-tarjeta-cultivate.html`. El código de autorización documentado en 4.3 es un valor fijo de prueba y no debe usarse en producción. Esta especificación conserva, sin resolver, la diferencia ya señalada entre el número de estaciones y el tipo de festejo descritos en las secciones 5 a 7 (prototipo de referencia `cultivate_fuegos_integrados.html`, 3 estaciones y fuegos artificiales) y la implementación actual del repositorio (15 estaciones y festejo de lluvia de flores); esa discrepancia sigue pendiente de decisión por el negocio.
 
-La sección 9.4 se agregó el mismo día, a partir de la implementación y verificación funcional del control "Eliminar tarjeta" en `ruta-cultivate.html` y `js/ruta-cultivate.js`.
+La sección 10.4 se agregó el mismo día, a partir de la implementación y verificación funcional del control "Eliminar tarjeta" en `ruta-cultivate.html` y `js/ruta-cultivate.js`.
 
 La sección 4.5 se agregó también el mismo día, a partir de la implementación y verificación funcional (detección de Android e iPhone por user agent, en navegador real) del paso para agregar el ícono a la pantalla de inicio, en `ruta-cultivate.html`, `js/ruta-cultivate.js` y `manifest-cultivate.json`. Los íconos se generaron recortando `Docs/logo marca registrada-01.png` (la guirnalda floral, sin texto), con aprobación del usuario sobre el recorte específico.
 
 La sección 5 se agregó el mismo día, a partir de la implementación y verificación funcional del QR para otorgar sticker, en `qr-creacion-tarjeta-cultivate.html`, `js/qr-creacion-tarjeta-cultivate.js`, `ruta-cultivate.html` y `js/ruta-cultivate.js`. La decisión de no otorgar nada cuando la clienta no tiene tarjeta (5.3) fue un criterio técnico razonable, no una regla de negocio confirmada; queda sujeta a corrección.
+
+Las secciones 10.5 y 10.6 se agregaron el mismo día, a partir de la implementación y verificación funcional (en navegador, incluyendo el gesto de doble tap) del registro detallado por sticker y del visor de metadatos, en `ruta-cultivate.html`, `js/ruta-cultivate.js` y `css/ruta-cultivate.css`. El uso del mismo código de autorización que la creación de tarjeta para proteger el visor fue una decisión explícita del usuario.
