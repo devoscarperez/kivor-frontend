@@ -108,16 +108,33 @@
   -webkit-user-drag: none;
 }
 
-/* Placa de estado: cubre el recuadro blanco del arte y un poco más (el recuadro
-   medía 6.64%/83.77% a 93.28%/96.76%; se agranda levemente para taparlo entero,
-   incluido su borde rosado, y que la placa se sienta flotando encima, no encajada).
-   El color dice a simple vista si la tarjeta está activa o vencida; el texto lo confirma. */
+/* Capa de la cara frontal sin overflow:hidden (a diferencia de cv-face, que recorta
+   el arte por sus bordes redondeados). Se oculta con la cara frontal usando opacidad
+   en vez de backface-visibility: un elemento backface-hidden dentro de un árbol
+   preserve-3d bloquea el hit-testing de sus propios hijos en algunos navegadores,
+   lo que impedía tocar lo que hay debajo de esta capa. */
+.cv-overlay-frente {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0s linear .35s;
+}
+
+.cv-card.is-flipped .cv-overlay-frente {
+  opacity: 0;
+}
+
+/* Placa de estado: centrada respecto a la tarjeta, colgando a ambos lados por igual
+   (como una placa que cuelga del borde). El color dice a simple vista si la tarjeta
+   está activa o vencida; el texto lo confirma. */
 .cv-estado-placa {
   position: absolute;
-  left: 5.6%;
+  left: 50%;
   top: 82.8%;
-  width: 88.7%;
+  width: 108%;
   height: 14.9%;
+  transform: translateX(-50%);
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -167,11 +184,15 @@
 }
 
 /* franja invisible sobre la placa: doble tap abre el visor de metadatos.
-   Absorbe el tap a propósito (no gira la tarjeta) para que el gesto sea confiable. */
+   Absorbe el tap a propósito (no gira la tarjeta) para que el gesto sea confiable.
+   Vive dentro de cv-face--front (no en cv-overlay-frente): dentro de un elemento con
+   backface-visibility en un árbol preserve-3d, el hit-testing de hijos interactivos
+   es poco confiable en algunos navegadores. Solo cubre el ancho de la tarjeta, no
+   el vuelo de la placa, pero eso no afecta el gesto porque el texto igual cae ahí. */
 .cv-meta-hotzone {
   position: absolute;
-  left: 5.6%;
-  right: 5.7%;
+  left: 0;
+  right: 0;
   top: 82.8%;
   bottom: 2.3%;
   cursor: pointer;

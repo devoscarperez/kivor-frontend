@@ -26,13 +26,6 @@
                 <!-- CARA 1: enunciado -->
                 <section class="cv-face cv-face--front">
                     <img class="cv-art" src="assets/images/cultivate/frente.png" alt="Cultívate para florecer">
-
-                    <div class="cv-estado-placa" id="cvEstadoPlaca" hidden>
-                        <div class="cv-placa-alias" id="cvPlacaAlias"></div>
-                        <div class="cv-placa-estado" id="cvPlacaEstado"></div>
-                        <div class="cv-placa-vigencia" id="cvPlacaVigencia"></div>
-                    </div>
-
                     <div class="cv-meta-hotzone" id="cvMetaHotzone" aria-hidden="true"></div>
                 </section>
 
@@ -48,6 +41,17 @@
                         Tarjeta vencida — pide a tu recepcionista el código de reinicio.
                     </div>
                 </section>
+
+                <!-- Capa sin "overflow:hidden": la placa necesita colgar fuera del borde de la
+                     tarjeta, y cv-face lo recorta por los bordes redondeados del arte. Comparte
+                     la orientación de cv-face--front (sin rotar), así que se oculta sola al girar. -->
+                <div class="cv-overlay-frente" id="cvOverlayFrente">
+                    <div class="cv-estado-placa" id="cvEstadoPlaca" hidden>
+                        <div class="cv-placa-alias" id="cvPlacaAlias"></div>
+                        <div class="cv-placa-estado" id="cvPlacaEstado"></div>
+                        <div class="cv-placa-vigencia" id="cvPlacaVigencia"></div>
+                    </div>
+                </div>
 
             </div>
 
