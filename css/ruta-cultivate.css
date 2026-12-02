@@ -108,27 +108,30 @@
   -webkit-user-drag: none;
 }
 
-/* Placa de estado: cubre el recuadro blanco del arte (medido: 6.64%/83.77% a 93.28%/96.76%).
+/* Placa de estado: cubre el recuadro blanco del arte y un poco más (el recuadro
+   medía 6.64%/83.77% a 93.28%/96.76%; se agranda levemente para taparlo entero,
+   incluido su borde rosado, y que la placa se sienta flotando encima, no encajada).
    El color dice a simple vista si la tarjeta está activa o vencida; el texto lo confirma. */
 .cv-estado-placa {
   position: absolute;
-  left: 6.64%;
-  top: 83.77%;
-  width: 86.64%;
-  height: 12.99%;
-  border-radius: 14px;
+  left: 5.6%;
+  top: 82.8%;
+  width: 88.7%;
+  height: 14.9%;
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  padding: 4px 10px;
+  gap: 2px;
+  padding: 6px 12px;
   text-align: center;
-  background: var(--cv-green);
+  background: #EE466C;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.35),
-    0 2px 4px rgba(0,0,0,.18),
-    0 6px 14px rgba(0,0,0,.16);
+    inset 0 1px 1px rgba(255,255,255,.45),
+    0 2px 5px rgba(0,0,0,.28),
+    0 10px 18px rgba(0,0,0,.24),
+    0 22px 34px rgba(0,0,0,.20);
   transition: background .3s ease;
 }
 
@@ -137,14 +140,14 @@
 }
 
 .cv-estado-placa.cv-placa--inactiva {
-  background: #7A2142;
+  background: #4E4E4E;
 }
 
 .cv-placa-alias {
-  font-size: clamp(13px, 3.6vw, 17px);
+  font-size: clamp(17px, 5vw, 22px);
   font-weight: 800;
   color: #fff;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .cv-placa-estado {
@@ -153,13 +156,13 @@
   letter-spacing: .03em;
   text-transform: uppercase;
   color: #fff;
-  opacity: .95;
+  opacity: .9;
   line-height: 1.2;
 }
 
 .cv-placa-vigencia {
   font-size: clamp(10px, 2.6vw, 12px);
-  color: rgba(255,255,255,.85);
+  color: rgba(255,255,255,.8);
   line-height: 1.2;
 }
 
@@ -167,10 +170,10 @@
    Absorbe el tap a propósito (no gira la tarjeta) para que el gesto sea confiable. */
 .cv-meta-hotzone {
   position: absolute;
-  left: 6.64%;
-  right: 6.72%;
-  top: 83.77%;
-  bottom: 3.24%;
+  left: 5.6%;
+  right: 5.7%;
+  top: 82.8%;
+  bottom: 2.3%;
   cursor: pointer;
 }
 
@@ -267,39 +270,45 @@
   100% { transform: rotate(-3deg) translateX(0); }
 }
 
+/* Vive fuera de cv-card, como hijo directo de cv-scene: no gira con la tarjeta,
+   pero flota con ella porque hereda la animación de cv-scene. Se asoma sobre
+   la esquina superior derecha, por fuera del borde de la tarjeta. */
 .cv-info-btn {
   position: absolute;
-  top: 3.5%;
-  right: 5%;
-  width: 7%;
-  aspect-ratio: 1;
-  min-width: 26px;
-  min-height: 26px;
+  top: -16px;
+  right: -10px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: none;
+  border: 2px solid #fff;
   background: var(--cv-pink);
   color: #fff;
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   font-weight: 700;
-  font-size: clamp(13px, 2.6vw, 16px);
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  z-index: 5;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,.25),
+    0 8px 16px rgba(0,0,0,.22);
 }
 
 .cv-info-popover {
   position: absolute;
-  top: calc(3.5% + 9vw);
-  right: 5%;
-  max-width: 78%;
+  top: 26px;
+  right: -10px;
+  width: 78%;
+  max-width: 280px;
   background: rgba(255,255,255,.97);
   border-radius: 12px;
-  box-shadow: var(--shadow-soft, 0 10px 30px rgba(0,0,0,.2));
+  box-shadow: var(--shadow-soft, 0 10px 30px rgba(0,0,0,.25));
   padding: 12px 14px;
-  font-size: clamp(11px, 2.8vw, 13px);
+  font-size: 13px;
   color: var(--color-text-primary, #111);
   text-align: left;
+  z-index: 5;
 }
 
 .cv-info-popover[hidden] {
