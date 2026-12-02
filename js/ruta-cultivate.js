@@ -180,10 +180,6 @@
   function cacheEls() {
     els.scene = document.getElementById("cvScene");
     els.card = document.getElementById("cvCard");
-    els.flipBtn = document.getElementById("cvFlipBtn");
-    els.estado = document.getElementById("cvEstado");
-    els.progreso = document.getElementById("cvProgreso");
-    els.validaHasta = document.getElementById("cvValidaHasta");
     els.stickers = document.getElementById("cvStickers");
     els.hojas = document.getElementById("cvHojas");
     els.vencida = document.getElementById("cvVencida");
@@ -193,7 +189,10 @@
     els.festejo = document.getElementById("cvFestejo");
     els.canvas = document.getElementById("cvCanvasFlores");
     els.fraseRegalo = document.getElementById("cvFraseRegalo");
-    els.alias = document.getElementById("cvAlias");
+    els.estadoPlaca = document.getElementById("cvEstadoPlaca");
+    els.placaAlias = document.getElementById("cvPlacaAlias");
+    els.placaEstado = document.getElementById("cvPlacaEstado");
+    els.placaVigencia = document.getElementById("cvPlacaVigencia");
     els.creacion = document.getElementById("cvCreacion");
     els.formDatos = document.getElementById("cvFormDatos");
     els.formAuth = document.getElementById("cvFormAuth");
@@ -322,10 +321,7 @@
 
   function renderEstado(tarjeta, nuevoIdx) {
     if (!tarjeta) {
-      els.estado.textContent = "Sin tarjeta";
-      els.progreso.textContent = "0 / " + TOTAL_ESTACIONES + " estaciones";
-      els.alias.textContent = "";
-      els.validaHasta.textContent = "";
+      els.estadoPlaca.hidden = true;
       els.vencida.hidden = true;
       els.btnCrear.disabled = false;
       els.btnPremio.disabled = true;
@@ -338,10 +334,11 @@
     var ganadas = tarjeta.estaciones.filter(Boolean).length;
     var vigente = estaVigente(tarjeta);
 
-    els.progreso.textContent = ganadas + " / " + TOTAL_ESTACIONES + " estaciones";
-    els.alias.textContent = tarjeta.alias || "";
-    els.validaHasta.textContent = "Válida hasta: " + formatoMesAnio(tarjeta.fechaTerminoMes);
-    els.estado.textContent = vigente ? "Tarjeta activa" : "Tarjeta vencida";
+    els.estadoPlaca.hidden = false;
+    els.estadoPlaca.classList.toggle("cv-placa--inactiva", !vigente);
+    els.placaAlias.textContent = tarjeta.alias || "";
+    els.placaEstado.textContent = vigente ? "Tarjeta activa" : "Tarjeta vencida";
+    els.placaVigencia.textContent = "Válida hasta " + formatoMesAnio(tarjeta.fechaTerminoMes);
 
     els.vencida.hidden = vigente;
     els.btnCrear.disabled = true;
@@ -772,8 +769,6 @@
     els.scene.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlip(); }
     });
-    els.flipBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleFlip(); });
-
     els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); mostrarProtocoloCreacion(); });
     els.btnPremio.addEventListener("click", function (e) { e.stopPropagation(); onAsignarPremio(); });
     els.btnReset.addEventListener("click", function (e) { e.stopPropagation(); onReiniciar(); });

@@ -19,25 +19,6 @@
   color: var(--color-text-primary, #111);
 }
 
-.cv-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2, 16px);
-}
-
-.cv-marca {
-  font-weight: 700;
-  color: var(--cv-pink);
-  font-size: clamp(14px, 4vw, 18px);
-}
-
-.cv-estado {
-  font-size: 13px;
-  color: var(--color-text-secondary, #555);
-  white-space: nowrap;
-}
-
 .cv-stage {
   display: flex;
   flex-direction: column;
@@ -127,37 +108,70 @@
   -webkit-user-drag: none;
 }
 
-.cv-valida-hasta {
+/* Placa de estado: cubre el recuadro blanco del arte (medido: 6.64%/83.77% a 93.28%/96.76%).
+   El color dice a simple vista si la tarjeta está activa o vencida; el texto lo confirma. */
+.cv-estado-placa {
   position: absolute;
-  left: 50%;
-  top: 90%;
-  transform: translate(-50%, -50%);
-  font-size: clamp(11px, 3vw, 14px);
-  font-weight: 600;
-  color: #7A2142;
-  white-space: nowrap;
+  left: 6.64%;
+  top: 83.77%;
+  width: 86.64%;
+  height: 12.99%;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 10px;
+  text-align: center;
+  background: var(--cv-green);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    0 2px 4px rgba(0,0,0,.18),
+    0 6px 14px rgba(0,0,0,.16);
+  transition: background .3s ease;
 }
 
-/* franja invisible sobre alias/vigencia: doble tap abre el visor de metadatos.
+.cv-estado-placa[hidden] {
+  display: none;
+}
+
+.cv-estado-placa.cv-placa--inactiva {
+  background: #7A2142;
+}
+
+.cv-placa-alias {
+  font-size: clamp(13px, 3.6vw, 17px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.cv-placa-estado {
+  font-size: clamp(10px, 2.6vw, 12px);
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: .95;
+  line-height: 1.2;
+}
+
+.cv-placa-vigencia {
+  font-size: clamp(10px, 2.6vw, 12px);
+  color: rgba(255,255,255,.85);
+  line-height: 1.2;
+}
+
+/* franja invisible sobre la placa: doble tap abre el visor de metadatos.
    Absorbe el tap a propósito (no gira la tarjeta) para que el gesto sea confiable. */
 .cv-meta-hotzone {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 78%;
-  bottom: 4%;
+  left: 6.64%;
+  right: 6.72%;
+  top: 83.77%;
+  bottom: 3.24%;
   cursor: pointer;
-}
-
-.cv-alias {
-  position: absolute;
-  left: 50%;
-  top: 84%;
-  transform: translate(-50%, -50%);
-  font-size: clamp(13px, 3.6vw, 17px);
-  font-weight: 800;
-  color: var(--cv-pink);
-  white-space: nowrap;
 }
 
 /* --- Stickers sobre la ruta --- */
@@ -319,21 +333,6 @@
   pointer-events: none;
 }
 
-.cv-flip-btn {
-  border: none;
-  background: var(--cv-pink);
-  color: #fff;
-  padding: 10px 22px;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.cv-progreso {
-  font-size: 13px;
-  color: var(--color-text-secondary, #555);
-}
 
 /* --- Creación de tarjeta vía QR --- */
 

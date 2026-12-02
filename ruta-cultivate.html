@@ -17,11 +17,6 @@
 
 <div class="app-cultivate">
 
-    <header class="cv-topbar">
-        <span class="cv-marca">Cultívate para florecer</span>
-        <span class="cv-estado" id="cvEstado">Sin tarjeta</span>
-    </header>
-
     <main class="cv-stage">
 
         <div class="cv-scene" id="cvScene" tabindex="0" role="button" aria-label="Girar tarjeta">
@@ -31,8 +26,13 @@
                 <!-- CARA 1: enunciado -->
                 <section class="cv-face cv-face--front">
                     <img class="cv-art" src="assets/images/cultivate/frente.png" alt="Cultívate para florecer">
-                    <div class="cv-alias" id="cvAlias"></div>
-                    <div class="cv-valida-hasta" id="cvValidaHasta"></div>
+
+                    <div class="cv-estado-placa" id="cvEstadoPlaca" hidden>
+                        <div class="cv-placa-alias" id="cvPlacaAlias"></div>
+                        <div class="cv-placa-estado" id="cvPlacaEstado"></div>
+                        <div class="cv-placa-vigencia" id="cvPlacaVigencia"></div>
+                    </div>
+
                     <div class="cv-meta-hotzone" id="cvMetaHotzone" aria-hidden="true"></div>
                 </section>
 
@@ -58,10 +58,6 @@
             </div>
 
         </div>
-
-        <button class="cv-flip-btn" id="cvFlipBtn" type="button">Girar tarjeta</button>
-
-        <div class="cv-progreso" id="cvProgreso">0 / 15 estaciones</div>
 
     </main>
 
