@@ -11,36 +11,31 @@
   var ESTACIONES_PREMIO = [3, 6, 9, 12, 15];
   var AUTH_CODE_CREACION = "2964";
 
-  // Posición (%) de cada estación sobre el arte del dorso (1837x2994), ya extraída del arte real.
+  // Posición (%) de cada estación sobre el arte del dorso (1100x1793, diciembre 2026),
+  // extraída por detección de color de cada círculo y verificada visualmente contra el número impreso.
   var STATIONS = [
-    { numero: 1, x: 15.9, y: 21.0, premio: false },
-    { numero: 2, x: 39.1, y: 27.8, premio: false },
-    { numero: 3, x: 62.1, y: 19.2, premio: true },
-    { numero: 4, x: 85.2, y: 27.8, premio: false },
-    { numero: 5, x: 15.9, y: 35.3, premio: false },
-    { numero: 6, x: 36.3, y: 43.2, premio: true },
-    { numero: 7, x: 62.4, y: 36.8, premio: false },
-    { numero: 8, x: 84.8, y: 43.5, premio: false },
-    { numero: 9, x: 14.7, y: 53.3, premio: true },
-    { numero: 10, x: 36.7, y: 59.8, premio: false },
-    { numero: 11, x: 62.4, y: 53.0, premio: false },
-    { numero: 12, x: 82.5, y: 61.0, premio: true },
-    { numero: 13, x: 15.9, y: 68.5, premio: false },
-    { numero: 14, x: 39.1, y: 78.3, premio: false },
-    { numero: 15, x: 63.0, y: 73.3, premio: true }
+    { numero: 1, x: 13.6, y: 10.3, premio: false },
+    { numero: 2, x: 22.7, y: 25.1, premio: false },
+    { numero: 3, x: 44.1, y: 17.3, premio: true },
+    { numero: 4, x: 66.5, y: 26.1, premio: false },
+    { numero: 5, x: 83.5, y: 15.3, premio: false },
+    { numero: 6, x: 13.4, y: 47.0, premio: true },
+    { numero: 7, x: 33.4, y: 58.9, premio: false },
+    { numero: 8, x: 44.6, y: 42.6, premio: false },
+    { numero: 9, x: 66.6, y: 49.1, premio: true },
+    { numero: 10, x: 87.8, y: 45.7, premio: false },
+    { numero: 11, x: 11.4, y: 87.4, premio: false },
+    { numero: 12, x: 29.9, y: 77.9, premio: true },
+    { numero: 13, x: 49.7, y: 89.9, premio: false },
+    { numero: 14, x: 63.1, y: 75.5, premio: false },
+    { numero: 15, x: 89.4, y: 73.4, premio: true }
   ];
 
-  // Posición (%) de cada racimo decorativo, calcada de donde estaban en el arte
-  // original antes de borrarlos del fondo (ahora flotan como capa independiente).
-  var HOJAS = [
-    { src: "assets/images/cultivate/hoja-01.png", x: 1.6, y: 7.0, w: 11.7 },
-    { src: "assets/images/cultivate/hoja-02.png", x: 84.0, y: 31.7, w: 12.9 },
-    { src: "assets/images/cultivate/hoja-03.png", x: 4.0, y: 39.3, w: 12.5 },
-    { src: "assets/images/cultivate/hoja-04.png", x: 36.2, y: 17.5, w: 15.6 },
-    { src: "assets/images/cultivate/hoja-05.png", x: 40.3, y: 30.6, w: 12.4 },
-    { src: "assets/images/cultivate/hoja-06.png", x: 43.3, y: 57.3, w: 21.1 },
-    { src: "assets/images/cultivate/hoja-07.png", x: 75.2, y: 69.1, w: 8.4 }
-  ];
+  // Racimos decorativos flotantes: calcados del arte del dorso de noviembre 2026.
+  // El arte de diciembre 2026 ya trae sus propias enredaderas dibujadas directamente
+  // en dorso.png, con otro estilo, así que esta capa queda vacía para no duplicar
+  // decoración ni mezclar dos estilos de hoja distintos sobre la misma tarjeta.
+  var HOJAS = [];
 
   // Las 3 formas originales del arte, una por una y sin repetir; al llegar
   // a la tercera se vuelve a empezar en el mismo orden (idx % 3).
@@ -225,6 +220,8 @@
     els.panelMeta = document.getElementById("cvPanelMeta");
     els.metaLista = document.getElementById("cvMetaLista");
     els.btnMetaCerrar = document.getElementById("btnMetaCerrar");
+    els.infoBtn = document.getElementById("cvInfoBtn");
+    els.infoPopover = document.getElementById("cvInfoPopover");
     els.stickerOverlay = document.getElementById("cvStickerOverlay");
     els.panelStickerSinTarjeta = document.getElementById("cvPanelStickerSinTarjeta");
     els.btnStickerSinTarjetaCerrar = document.getElementById("btnStickerSinTarjetaCerrar");
@@ -453,6 +450,7 @@
   function toggleFlip() {
     if (els.card.classList.contains("is-locked")) return;
     els.card.classList.toggle("is-flipped");
+    els.infoPopover.hidden = true;
   }
 
   function lockFlip(lock) {
@@ -790,6 +788,11 @@
     els.formMetaAuth.addEventListener("submit", onSubmitMetaAuth);
     els.btnMetaAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
     els.btnMetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
+
+    els.infoBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      els.infoPopover.hidden = !els.infoPopover.hidden;
+    });
 
     var ultimoTapMeta = 0;
     els.metaHotzone.addEventListener("click", function (e) {

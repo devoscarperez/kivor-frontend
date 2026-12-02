@@ -253,6 +253,58 @@
   100% { transform: rotate(-3deg) translateX(0); }
 }
 
+.cv-info-btn {
+  position: absolute;
+  top: 3.5%;
+  right: 5%;
+  width: 7%;
+  aspect-ratio: 1;
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: var(--cv-pink);
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(13px, 2.6vw, 16px);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+
+.cv-info-popover {
+  position: absolute;
+  top: calc(3.5% + 9vw);
+  right: 5%;
+  max-width: 78%;
+  background: rgba(255,255,255,.97);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft, 0 10px 30px rgba(0,0,0,.2));
+  padding: 12px 14px;
+  font-size: clamp(11px, 2.8vw, 13px);
+  color: var(--color-text-primary, #111);
+  text-align: left;
+}
+
+.cv-info-popover[hidden] {
+  display: none;
+}
+
+.cv-info-popover p {
+  margin: 0;
+}
+
+.cv-info-popover p + p {
+  margin-top: 8px;
+}
+
+.cv-info-popover a {
+  color: var(--cv-pink);
+  font-weight: 600;
+}
+
 .cv-vencida {
   position: absolute;
   left: 6%;
