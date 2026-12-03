@@ -129,16 +129,15 @@
 
 /* Placa de estado: contenida en el ancho de la tarjeta (deja ver un borde mínimo
    a los costados, no cuelga de los lados — eso se veía inconsistente entre
-   navegadores). En el alto sí cuelga del borde inferior: queda centrada sobre
-   ese borde, mitad apoyada en la tarjeta y mitad flotando fuera de ella.
-   El color dice a simple vista si la tarjeta está activa o vencida. */
+   navegadores). En el alto empieza arriba del recuadro blanco del arte (83.77%)
+   para taparlo entero, incluido su borde, y sigue colgando del borde inferior
+   de la tarjeta. El color dice a simple vista si la tarjeta está activa o vencida. */
 .cv-estado-placa {
   position: absolute;
   left: 3%;
   right: 3%;
-  top: 100%;
-  height: 15%;
-  transform: translateY(-50%);
+  top: 82%;
+  bottom: -4%;
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -197,7 +196,7 @@
   position: absolute;
   left: 3%;
   right: 3%;
-  top: 92.5%;
+  top: 82%;
   bottom: 0;
   cursor: pointer;
 }
