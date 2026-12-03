@@ -225,6 +225,8 @@
     els.stickerOverlay = document.getElementById("cvStickerOverlay");
     els.panelStickerSinTarjeta = document.getElementById("cvPanelStickerSinTarjeta");
     els.btnStickerSinTarjetaCerrar = document.getElementById("btnStickerSinTarjetaCerrar");
+    els.panelStickerVencida = document.getElementById("cvPanelStickerVencida");
+    els.btnStickerVencidaCerrar = document.getElementById("btnStickerVencidaCerrar");
     els.formStickerAuth = document.getElementById("cvFormStickerAuth");
     els.inputStickerAuth = document.getElementById("cvInputStickerAuth");
     els.stickerAuthError = document.getElementById("cvStickerAuthError");
@@ -672,12 +674,22 @@
   function mostrarFlujoSticker() {
     if (!tarjetaActual) {
       els.formStickerAuth.hidden = true;
+      els.panelStickerVencida.hidden = true;
       els.panelStickerSinTarjeta.hidden = false;
       els.stickerOverlay.hidden = false;
       return;
     }
 
+    if (!estaVigente(tarjetaActual)) {
+      els.formStickerAuth.hidden = true;
+      els.panelStickerSinTarjeta.hidden = true;
+      els.panelStickerVencida.hidden = false;
+      els.stickerOverlay.hidden = false;
+      return;
+    }
+
     els.panelStickerSinTarjeta.hidden = true;
+    els.panelStickerVencida.hidden = true;
     els.formStickerAuth.reset();
     els.stickerAuthError.hidden = true;
     els.formStickerAuth.hidden = false;
@@ -794,6 +806,7 @@
     els.formStickerAuth.addEventListener("submit", onSubmitStickerAuth);
     els.btnStickerCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
     els.btnStickerSinTarjetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
+    els.btnStickerVencidaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarFlujoSticker(); });
 
     els.formMetaAuth.addEventListener("submit", onSubmitMetaAuth);
     els.btnMetaAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
