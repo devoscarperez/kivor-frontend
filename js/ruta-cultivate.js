@@ -157,6 +157,10 @@
     return mesActual() <= tarjeta.fechaTerminoMes;
   }
 
+  function rutaCompleta(tarjeta) {
+    return tarjeta.estaciones.filter(Boolean).length >= TOTAL_ESTACIONES;
+  }
+
   function siguienteEstacionLibre(tarjeta) {
     for (var i = 0; i < tarjeta.estaciones.length; i++) {
       if (!tarjeta.estaciones[i]) return i;
@@ -189,11 +193,16 @@
     els.festejo = document.getElementById("cvFestejo");
     els.canvas = document.getElementById("cvCanvasFlores");
     els.fraseRegalo = document.getElementById("cvFraseRegalo");
+    els.festejoTextoPremio = document.getElementById("cvFestejoTextoPremio");
+    els.festejoTextoRuta = document.getElementById("cvFestejoTextoRuta");
     els.estadoPlaca = document.getElementById("cvEstadoPlaca");
     els.placaAlias = document.getElementById("cvPlacaAlias");
     els.placaEstado = document.getElementById("cvPlacaEstado");
     els.placaVigencia = document.getElementById("cvPlacaVigencia");
     els.creacion = document.getElementById("cvCreacion");
+    els.panelConfirmRecrear = document.getElementById("cvPanelConfirmRecrear");
+    els.btnConfirmRecrearSi = document.getElementById("btnConfirmRecrearSi");
+    els.btnConfirmRecrearNo = document.getElementById("btnConfirmRecrearNo");
     els.formDatos = document.getElementById("cvFormDatos");
     els.formAuth = document.getElementById("cvFormAuth");
     els.inputAlias = document.getElementById("cvInputAlias");
@@ -326,7 +335,7 @@
     if (!tarjeta) {
       els.estadoPlaca.hidden = true;
       els.vencida.hidden = true;
-      els.btnCrear.disabled = false;
+      els.btnCrear.disabled = false; // siempre habilitado: crear con tarjeta existente ahora pregunta primero
       els.btnPremio.disabled = true;
       els.btnReset.disabled = true;
       els.btnEliminar.disabled = true;
@@ -345,7 +354,7 @@
     els.placaVigencia.textContent = "Válida hasta " + formatoMesAnio(tarjeta.fechaTerminoMes);
 
     els.vencida.hidden = vigente;
-    els.btnCrear.disabled = true;
+    els.btnCrear.disabled = false;
     els.btnReset.disabled = false;
     els.btnEliminar.disabled = false;
     els.btnForzarVencida.disabled = false;
@@ -459,6 +468,22 @@
     els.card.classList.toggle("is-locked", lock);
   }
 
+  // Aviso de ruta completa: se muestra cada vez que abre la app o escanea el QR de
+  // sticker con la tarjeta ya completa (15/15) y vigente. Usa la misma lluvia de
+  // flores del festejo de premio, pero con su propio mensaje, y bloquea el giro
+  // mientras dura para no dejarla "saltarse" el aviso y volver directo a la tarjeta.
+  function celebrarRutaCompleta() {
+    els.festejoTextoPremio.hidden = true;
+    els.festejoTextoRuta.hidden = false;
+    lockFlip(true);
+    lluviaDeFlores(5000).then(function () {
+      els.festejoTextoRuta.hidden = true;
+      els.festejoTextoPremio.hidden = false;
+      lockFlip(false);
+      renderEstado(tarjetaActual);
+    });
+  }
+
   // ---------- Acciones ----------
 
   var db;
@@ -478,11 +503,37 @@
   function mostrarProtocoloCreacion() {
     els.formDatos.reset();
     els.formAuth.reset();
+    els.panelConfirmRecrear.hidden = true;
     els.formAuth.hidden = true;
     els.panelInstalar.hidden = true;
     els.authError.hidden = true;
     els.formDatos.hidden = false;
     els.creacion.hidden = false;
+  }
+
+  function mostrarConfirmRecrear() {
+    els.formDatos.hidden = true;
+    els.formAuth.hidden = true;
+    els.panelInstalar.hidden = true;
+    els.panelConfirmRecrear.hidden = false;
+    els.creacion.hidden = false;
+  }
+
+  // Decide si el QR (o el botón de prueba) de crear tarjeta puede ir directo al
+  // protocolo de alta, o si primero hay que confirmar porque ya existe una
+  // tarjeta activa que se perdería al crear una nueva. Una tarjeta vencida no
+  // necesita confirmación: se trata igual que si no existiera ninguna.
+  function manejarAccionCrear() {
+    if (!tarjetaActual || !estaVigente(tarjetaActual)) {
+      mostrarProtocoloCreacion();
+    } else {
+      mostrarConfirmRecrear();
+    }
+  }
+
+  function onConfirmRecrearNo() {
+    ocultarProtocoloCreacion();
+    limpiarParametroCreacion();
   }
 
   // Paso final: invitar a agregar el icono a la pantalla de inicio.
@@ -795,7 +846,9 @@
     els.scene.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlip(); }
     });
-    els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); mostrarProtocoloCreacion(); });
+    els.btnCrear.addEventListener("click", function (e) { e.stopPropagation(); manejarAccionCrear(); });
+    els.btnConfirmRecrearSi.addEventListener("click", function (e) { e.stopPropagation(); mostrarProtocoloCreacion(); });
+    els.btnConfirmRecrearNo.addEventListener("click", function (e) { e.stopPropagation(); onConfirmRecrearNo(); });
     els.btnPremio.addEventListener("click", function (e) { e.stopPropagation(); onAsignarPremio(); });
     els.btnReset.addEventListener("click", function (e) { e.stopPropagation(); onReiniciar(); });
     els.btnEliminar.addEventListener("click", function (e) { e.stopPropagation(); mostrarConfirmEliminar(); });
@@ -845,9 +898,18 @@
     }).then(function () {
       var params = new URLSearchParams(window.location.search);
       var accion = params.get("accion");
-      if (accion === "crear" && !tarjetaActual) {
-        mostrarProtocoloCreacion();
-      } else if (accion === "sticker") {
+
+      if (accion === "crear") {
+        manejarAccionCrear();
+        return;
+      }
+
+      if (tarjetaActual && estaVigente(tarjetaActual) && rutaCompleta(tarjetaActual)) {
+        celebrarRutaCompleta();
+        return;
+      }
+
+      if (accion === "sticker") {
         mostrarFlujoSticker();
       }
     });

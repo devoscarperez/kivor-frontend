@@ -69,6 +69,13 @@
     <!-- Capa de creación de tarjeta: llega desde el QR con ?accion=crear -->
     <div class="cv-creacion" id="cvCreacion" hidden>
 
+        <div class="cv-creacion-panel" id="cvPanelConfirmRecrear" hidden>
+            <h2 class="cv-creacion-titulo">¿Crear una tarjeta nueva?</h2>
+            <p class="cv-creacion-nota">Ya tienes una tarjeta activa en este celular. Si creas una nueva, reemplazará la actual y perderás su avance.</p>
+            <button class="cv-btn cv-btn--crear" id="btnConfirmRecrearSi" type="button">Sí, crear de nuevo</button>
+            <button class="cv-btn cv-btn--reset" id="btnConfirmRecrearNo" type="button">No, mantener mi tarjeta</button>
+        </div>
+
         <form class="cv-creacion-panel" id="cvFormDatos">
             <h2 class="cv-creacion-titulo">Crear tu tarjeta Cultívate</h2>
             <label class="cv-creacion-label" for="cvInputAlias">Alias</label>
@@ -119,8 +126,8 @@
         </div>
 
         <div class="cv-creacion-panel" id="cvPanelStickerVencida" hidden>
-            <h2 class="cv-creacion-titulo">Tu tarjeta está vencida</h2>
-            <p class="cv-creacion-nota">Lo sentimos, esta tarjeta Cultívate ya no está vigente. Pídele a tu recepcionista que la renueve para seguir cultivando tu ruta.</p>
+            <h2 class="cv-creacion-titulo">¡Ups! ¡Tu tarjeta ya cumplió 1 año!</h2>
+            <p class="cv-creacion-nota">Toca renovarla y comenzar nuevamente este lindo camino. Avísale a Any ❤️</p>
             <button class="cv-btn cv-btn--reset" id="btnStickerVencidaCerrar" type="button">Entendido</button>
         </div>
 
@@ -159,10 +166,16 @@
     <!-- Capa de festejo: lluvia de flores -->
     <div class="cv-festejo" id="cvFestejo" hidden>
         <canvas id="cvCanvasFlores"></canvas>
-        <div class="cv-festejo-texto">
+        <div class="cv-festejo-texto" id="cvFestejoTextoPremio">
             <p class="cv-festejo-titulo">¡Felicitaciones!</p>
             <p class="cv-festejo-sub">Tienes un premio sorpresa</p>
             <p class="cv-festejo-frase" id="cvFraseRegalo"></p>
+        </div>
+        <div class="cv-festejo-texto" id="cvFestejoTextoRuta" hidden>
+            <p class="cv-festejo-titulo">¡Felicidades!</p>
+            <p class="cv-festejo-sub">Completaste tu tarjeta 😍</p>
+            <p class="cv-festejo-frase">Gracias por elegirnos como el lugar para cultivarte constantemente 💖</p>
+            <p class="cv-festejo-frase">Avísale a Any para comenzar nuevamente!</p>
         </div>
     </div>
 
