@@ -205,6 +205,7 @@
     els.btnInstalarIcono = document.getElementById("btnInstalarIcono");
     els.btnInstalarListo = document.getElementById("btnInstalarListo");
     els.btnEliminar = document.getElementById("btnEliminarTarjeta");
+    els.btnForzarVencida = document.getElementById("btnForzarVencida");
     els.eliminarOverlay = document.getElementById("cvEliminarOverlay");
     els.formEliminarAuth = document.getElementById("cvFormEliminarAuth");
     els.inputEliminarAuth = document.getElementById("cvInputEliminarAuth");
@@ -327,6 +328,7 @@
       els.btnPremio.disabled = true;
       els.btnReset.disabled = true;
       els.btnEliminar.disabled = true;
+      els.btnForzarVencida.disabled = true;
       els.stickers.innerHTML = "";
       return;
     }
@@ -344,6 +346,7 @@
     els.btnCrear.disabled = true;
     els.btnReset.disabled = false;
     els.btnEliminar.disabled = false;
+    els.btnForzarVencida.disabled = false;
     els.btnPremio.disabled = !vigente || ganadas >= TOTAL_ESTACIONES;
 
     renderStickers(tarjeta, nuevoIdx);
@@ -624,6 +627,17 @@
     });
   }
 
+  // Control de prueba: adelanta la fecha de termino para poder probar el
+  // comportamiento de una tarjeta vencida (placa, aviso y bloqueo de stickers)
+  // sin tener que esperar un año real.
+  function onForzarVencida() {
+    if (!tarjetaActual) return;
+    tarjetaActual.fechaTerminoMes = "2026-05";
+    saveTarjeta(db, tarjetaActual).then(function () {
+      renderEstado(tarjetaActual);
+    });
+  }
+
   // ---------- Eliminar tarjeta (borrado completo, no solo reinicio) ----------
 
   function mostrarConfirmEliminar() {
@@ -773,6 +787,7 @@
     els.btnPremio.addEventListener("click", function (e) { e.stopPropagation(); onAsignarPremio(); });
     els.btnReset.addEventListener("click", function (e) { e.stopPropagation(); onReiniciar(); });
     els.btnEliminar.addEventListener("click", function (e) { e.stopPropagation(); mostrarConfirmEliminar(); });
+    els.btnForzarVencida.addEventListener("click", function (e) { e.stopPropagation(); onForzarVencida(); });
     els.btnEliminarCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarConfirmEliminar(); });
     els.formEliminarAuth.addEventListener("submit", onSubmitEliminarAuth);
 
