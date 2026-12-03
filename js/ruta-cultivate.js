@@ -195,6 +195,7 @@
     els.fraseRegalo = document.getElementById("cvFraseRegalo");
     els.festejoTextoPremio = document.getElementById("cvFestejoTextoPremio");
     els.festejoTextoRuta = document.getElementById("cvFestejoTextoRuta");
+    els.festejoRutaSub = document.getElementById("cvFestejoRutaSub");
     els.estadoPlaca = document.getElementById("cvEstadoPlaca");
     els.placaAlias = document.getElementById("cvPlacaAlias");
     els.placaEstado = document.getElementById("cvPlacaEstado");
@@ -472,13 +473,22 @@
   // sticker con la tarjeta ya completa (15/15) y vigente. Usa la misma lluvia de
   // flores del festejo de premio, pero con su propio mensaje, y bloquea el giro
   // mientras dura para no dejarla "saltarse" el aviso y volver directo a la tarjeta.
-  function celebrarRutaCompleta() {
+  function mostrarFestejoRuta(subTexto) {
     els.festejoTextoPremio.hidden = true;
+    els.festejoRutaSub.textContent = subTexto;
     els.festejoTextoRuta.hidden = false;
+  }
+
+  function ocultarFestejoRuta() {
+    els.festejoTextoRuta.hidden = true;
+    els.festejoTextoPremio.hidden = false;
+  }
+
+  function celebrarRutaCompleta() {
+    mostrarFestejoRuta("Completaste tu tarjeta 😍");
     lockFlip(true);
     lluviaDeFlores(5000).then(function () {
-      els.festejoTextoRuta.hidden = true;
-      els.festejoTextoPremio.hidden = false;
+      ocultarFestejoRuta();
       lockFlip(false);
       renderEstado(tarjetaActual);
     });
@@ -655,6 +665,15 @@
       abrirRuta.then(function () {
         // la ruta ya es visible: recien ahora el sticker nuevo viaja hasta su estación
         renderEstado(tarjetaActual, idx);
+
+        // El último sticker de la ruta siempre es de premio: ese evento se celebra
+        // una sola vez, con un único mensaje combinado, no con el festejo de premio
+        // normal seguido del aviso de ruta completa.
+        if (rutaCompleta(tarjetaActual)) {
+          mostrarFestejoRuta("Tienes un premio sorpresa y completaste tu tarjeta 😍");
+          return Promise.resolve();
+        }
+
         var fraseIdx = elegirFraseNueva(tarjetaActual);
         tarjetaActual.fraseEntregadaPorEstacion[pos.numero] = fraseIdx;
         tarjetaActual.frasesUsadas.push(fraseIdx);
@@ -665,6 +684,7 @@
       }).then(function () {
         return lluviaDeFlores(5000);
       }).then(function () {
+        ocultarFestejoRuta();
         lockFlip(false);
         renderEstado(tarjetaActual);
       });
