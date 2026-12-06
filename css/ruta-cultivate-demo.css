@@ -17,3 +17,13 @@
   transition: transform 10000ms cubic-bezier(.05, .9, .1, 1) !important;
   transform: rotateX(6deg) rotateY(-6deg);
 }
+
+/* La placa de alias/vigencia (cv-overlay-frente) no gira con las caras: no
+   tiene backface-visibility propio, solo se esconde en la tarjeta real
+   cuando se agrega la clase is-flipped. Nuestro giro no usa esa clase, así
+   que sin esto la placa queda pegada y visible durante toda la vuelta,
+   sin importar qué cara está de frente en cada instante. */
+.cv-card.cv-demo-giro-inicial .cv-overlay-frente,
+.cv-card.cv-demo-girando .cv-overlay-frente {
+  opacity: 0;
+}
