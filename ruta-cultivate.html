@@ -40,10 +40,6 @@
                     <div class="cv-vencida" id="cvVencida" hidden>
                         Tarjeta vencida — pide a tu recepcionista el código de reinicio.
                     </div>
-
-                    <!-- Zona sin marca visual: mantener presionado ~3s aquí pide el código
-                         de administradora para mostrar los controles de regularización. -->
-                    <div class="cv-admin-hotzone" id="cvAdminHotzone" aria-hidden="true"></div>
                 </section>
 
                 <!-- Capa sin "overflow:hidden": la placa necesita colgar fuera del borde de la
@@ -168,7 +164,8 @@
     </div>
 
     <!-- Capa de autorización para mostrar los controles de regularización de avance:
-         se abre al mantener presionada la cvAdminHotzone en el dorso durante ~3s. -->
+         se abre al mantener presionado el fondo de la página (fuera de la tarjeta y
+         de los controles) durante ~3s. -->
     <div class="cv-creacion" id="cvAdminOverlay" hidden>
         <form class="cv-creacion-panel" id="cvFormAdminAuth">
             <h2 class="cv-creacion-titulo">Controles de administradora</h2>
@@ -197,7 +194,8 @@
     </div>
 
     <!-- Controles de prueba: simulan las 3 acciones que en producción llegan por QR.
-         Ocultos por defecto; se muestran tras autorizar en cvAdminOverlay (ver cvAdminHotzone). -->
+         Ocultos por defecto; se muestran tras autorizar en cvAdminOverlay (mantener
+         presionado el fondo de la página ~3s, fuera de la tarjeta y de este bloque). -->
     <section class="cv-controles" id="cvControles" aria-label="Controles de prueba" hidden>
         <p class="cv-controles-nota">Simulación — en producción cada acción llega leyendo un código QR que entrega la recepcionista.</p>
         <button class="cv-btn cv-btn--crear" id="btnCrearTarjeta" type="button">Crear tarjeta</button>

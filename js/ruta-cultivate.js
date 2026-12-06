@@ -242,7 +242,6 @@
     els.stickerAuthError = document.getElementById("cvStickerAuthError");
     els.btnStickerCancelar = document.getElementById("btnStickerCancelar");
     els.controles = document.getElementById("cvControles");
-    els.adminHotzone = document.getElementById("cvAdminHotzone");
     els.adminOverlay = document.getElementById("cvAdminOverlay");
     els.formAdminAuth = document.getElementById("cvFormAdminAuth");
     els.inputAdminAuth = document.getElementById("cvInputAdminAuth");
@@ -863,14 +862,27 @@
     mostrarPanelMeta();
   }
 
-  // ---------- Controles de administradora (mantener presionada la esquina del dorso ~3s) ----------
-  // Gesto deliberadamente "ilógico": nadie sostiene el dedo quieto varios segundos sobre la
-  // tarjeta sin saber que ahí pasa algo, a diferencia de un tap o doble tap que sí puede
-  // ocurrir por explorar. Se cancela si suelta antes de tiempo o si mueve el dedo.
+  // ---------- Controles de administradora (mantener presionado el fondo ~3s) ----------
+  // Gesto deliberadamente "ilógico": nadie sostiene el dedo quieto varios segundos sobre el
+  // fondo de la pantalla sin saber que ahí pasa algo, a diferencia de un tap o doble tap que
+  // sí puede ocurrir por explorar. Se cancela si suelta antes de tiempo o si mueve el dedo.
+  // La zona es todo el fondo de la página: se excluye la tarjeta, los controles y cualquier
+  // overlay/formulario abierto, para no interferir con su interacción normal.
   var ADMIN_HOLD_MS = 3000;
   var ADMIN_MOVE_TOLERANCIA = 10; // px
   var adminHoldTimer = null;
   var adminHoldInicio = null;
+
+  function esZonaAdminValida(target) {
+    return !els.scene.contains(target) &&
+      !els.controles.contains(target) &&
+      !els.creacion.contains(target) &&
+      !els.eliminarOverlay.contains(target) &&
+      !els.stickerOverlay.contains(target) &&
+      !els.metaOverlay.contains(target) &&
+      !els.adminOverlay.contains(target) &&
+      !els.festejo.contains(target);
+  }
 
   function mostrarAuthAdmin() {
     els.formAdminAuth.reset();
@@ -896,6 +908,7 @@
 
   function iniciarPresionAdmin(e) {
     if (adminHoldTimer) return;
+    if (!esZonaAdminValida(e.target)) return;
     var punto = e.touches ? e.touches[0] : e;
     adminHoldInicio = { x: punto.clientX, y: punto.clientY };
     adminHoldTimer = setTimeout(function () {
@@ -957,15 +970,13 @@
     els.btnMetaAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
     els.btnMetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
 
-    els.adminHotzone.addEventListener("mousedown", function (e) { e.stopPropagation(); iniciarPresionAdmin(e); });
-    els.adminHotzone.addEventListener("touchstart", function (e) { e.stopPropagation(); iniciarPresionAdmin(e); }, { passive: true });
-    els.adminHotzone.addEventListener("mousemove", moverPresionAdmin);
-    els.adminHotzone.addEventListener("touchmove", moverPresionAdmin, { passive: true });
-    els.adminHotzone.addEventListener("mouseup", cancelarPresionAdmin);
-    els.adminHotzone.addEventListener("mouseleave", cancelarPresionAdmin);
-    els.adminHotzone.addEventListener("touchend", cancelarPresionAdmin);
-    els.adminHotzone.addEventListener("touchcancel", cancelarPresionAdmin);
-    els.adminHotzone.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.body.addEventListener("mousedown", iniciarPresionAdmin);
+    document.body.addEventListener("touchstart", iniciarPresionAdmin, { passive: true });
+    document.body.addEventListener("mousemove", moverPresionAdmin);
+    document.body.addEventListener("touchmove", moverPresionAdmin, { passive: true });
+    document.body.addEventListener("mouseup", cancelarPresionAdmin);
+    document.body.addEventListener("touchend", cancelarPresionAdmin);
+    document.body.addEventListener("touchcancel", cancelarPresionAdmin);
     els.formAdminAuth.addEventListener("submit", onSubmitAdminAuth);
     els.btnAdminAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarAuthAdmin(); });
 

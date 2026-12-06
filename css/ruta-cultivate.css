@@ -201,20 +201,6 @@
   cursor: pointer;
 }
 
-/* Esquina vacía del dorso, lejos de la ruta y los stickers (estación más cercana
-   empieza ~15% desde la izquierda y ~19% desde arriba). Sin cursor ni cualquier
-   otro indicio visual a propósito: no debe parecer interactiva. */
-.cv-admin-hotzone {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 13%;
-  height: 9%;
-  /* TEMPORAL — solo para ubicarla visualmente mientras probamos, se quita después */
-  border: 3px dashed red;
-  background: rgba(255, 0, 0, .15);
-}
-
 /* --- Stickers sobre la ruta --- */
 
 .cv-stickers,
