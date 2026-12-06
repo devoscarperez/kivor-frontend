@@ -862,16 +862,54 @@
     mostrarPanelMeta();
   }
 
+  // ---------- Presión larga reutilizable (gesto "ilógico" anti-accidental) ----------
+  // Nadie sostiene el dedo quieto varios segundos sin saber que ahí pasa algo, a
+  // diferencia de un tap o doble tap que sí puede ocurrir por explorar. Se cancela
+  // si suelta antes de tiempo o si mueve el dedo más de la tolerancia.
+  var PRESION_LARGA_MS = 3000;
+  var PRESION_LARGA_TOLERANCIA = 10; // px
+
+  function configurarPresionLarga(elementoEventos, objetivoValido, alCumplirse) {
+    var timer = null;
+    var inicio = null;
+
+    function iniciar(e) {
+      if (timer) return;
+      if (objetivoValido && !objetivoValido(e.target)) return;
+      var punto = e.touches ? e.touches[0] : e;
+      inicio = { x: punto.clientX, y: punto.clientY };
+      timer = setTimeout(function () {
+        timer = null;
+        alCumplirse();
+      }, PRESION_LARGA_MS);
+    }
+
+    function mover(e) {
+      if (!timer || !inicio) return;
+      var punto = e.touches ? e.touches[0] : e;
+      var dx = punto.clientX - inicio.x;
+      var dy = punto.clientY - inicio.y;
+      if (Math.sqrt(dx * dx + dy * dy) > PRESION_LARGA_TOLERANCIA) cancelar();
+    }
+
+    function cancelar() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      inicio = null;
+    }
+
+    elementoEventos.addEventListener("mousedown", iniciar);
+    elementoEventos.addEventListener("touchstart", iniciar, { passive: true });
+    elementoEventos.addEventListener("mousemove", mover);
+    elementoEventos.addEventListener("touchmove", mover, { passive: true });
+    elementoEventos.addEventListener("mouseup", cancelar);
+    elementoEventos.addEventListener("mouseleave", cancelar);
+    elementoEventos.addEventListener("touchend", cancelar);
+    elementoEventos.addEventListener("touchcancel", cancelar);
+  }
+
   // ---------- Controles de administradora (mantener presionado el fondo ~3s) ----------
-  // Gesto deliberadamente "ilógico": nadie sostiene el dedo quieto varios segundos sobre el
-  // fondo de la pantalla sin saber que ahí pasa algo, a diferencia de un tap o doble tap que
-  // sí puede ocurrir por explorar. Se cancela si suelta antes de tiempo o si mueve el dedo.
-  // La zona es todo el fondo de la página: se excluye la tarjeta, los controles y cualquier
-  // overlay/formulario abierto, para no interferir con su interacción normal.
-  var ADMIN_HOLD_MS = 3000;
-  var ADMIN_MOVE_TOLERANCIA = 10; // px
-  var adminHoldTimer = null;
-  var adminHoldInicio = null;
+  // La zona es todo el fondo de la página: se excluye la tarjeta, los controles y
+  // cualquier overlay/formulario abierto, para no interferir con su interacción normal.
 
   function esZonaAdminValida(target) {
     return !els.scene.contains(target) &&
@@ -906,39 +944,14 @@
     els.controles.hidden = false;
   }
 
-  function iniciarPresionAdmin(e) {
-    if (adminHoldTimer) return;
-    if (!esZonaAdminValida(e.target)) return;
-    var punto = e.touches ? e.touches[0] : e;
-    adminHoldInicio = { x: punto.clientX, y: punto.clientY };
-    adminHoldTimer = setTimeout(function () {
-      adminHoldTimer = null;
-      // El mismo gesto funciona como interruptor: si los controles ya están
-      // visibles, esconderlos de nuevo no requiere clave; solo mostrarlos la pide.
-      if (els.controles.hidden) {
-        mostrarAuthAdmin();
-      } else {
-        els.controles.hidden = true;
-      }
-    }, ADMIN_HOLD_MS);
-  }
-
-  function moverPresionAdmin(e) {
-    if (!adminHoldTimer || !adminHoldInicio) return;
-    var punto = e.touches ? e.touches[0] : e;
-    var dx = punto.clientX - adminHoldInicio.x;
-    var dy = punto.clientY - adminHoldInicio.y;
-    if (Math.sqrt(dx * dx + dy * dy) > ADMIN_MOVE_TOLERANCIA) {
-      cancelarPresionAdmin();
+  function alCumplirsePresionAdmin() {
+    // El mismo gesto funciona como interruptor: si los controles ya están
+    // visibles, esconderlos de nuevo no requiere clave; solo mostrarlos la pide.
+    if (els.controles.hidden) {
+      mostrarAuthAdmin();
+    } else {
+      els.controles.hidden = true;
     }
-  }
-
-  function cancelarPresionAdmin() {
-    if (adminHoldTimer) {
-      clearTimeout(adminHoldTimer);
-      adminHoldTimer = null;
-    }
-    adminHoldInicio = null;
   }
 
   // ---------- Boot ----------
@@ -970,13 +983,7 @@
     els.btnMetaAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
     els.btnMetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
 
-    document.body.addEventListener("mousedown", iniciarPresionAdmin);
-    document.body.addEventListener("touchstart", iniciarPresionAdmin, { passive: true });
-    document.body.addEventListener("mousemove", moverPresionAdmin);
-    document.body.addEventListener("touchmove", moverPresionAdmin, { passive: true });
-    document.body.addEventListener("mouseup", cancelarPresionAdmin);
-    document.body.addEventListener("touchend", cancelarPresionAdmin);
-    document.body.addEventListener("touchcancel", cancelarPresionAdmin);
+    configurarPresionLarga(document.body, esZonaAdminValida, alCumplirsePresionAdmin);
     els.formAdminAuth.addEventListener("submit", onSubmitAdminAuth);
     els.btnAdminAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarAuthAdmin(); });
 
@@ -985,17 +992,8 @@
       els.infoPopover.hidden = !els.infoPopover.hidden;
     });
 
-    var ultimoTapMeta = 0;
-    els.metaHotzone.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var ahora = Date.now();
-      if (ahora - ultimoTapMeta < 350) {
-        ultimoTapMeta = 0;
-        mostrarAuthMeta();
-      } else {
-        ultimoTapMeta = ahora;
-      }
-    });
+    els.metaHotzone.addEventListener("click", function (e) { e.stopPropagation(); });
+    configurarPresionLarga(els.metaHotzone, null, mostrarAuthMeta);
 
     els.formDatos.addEventListener("submit", onSubmitDatos);
     els.formAuth.addEventListener("submit", onSubmitAuth);
