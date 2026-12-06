@@ -45,7 +45,12 @@
           function alCompletar(e) {
             if (e.propertyName !== "transform") return;
             els.card.removeEventListener("transitionend", alCompletar);
+            // La placa reaparece con un fundido suave (en vez de golpe) justo
+            // al detenerse el giro; se quita la clase después de que el
+            // fundido termina para no interferir con el flip real posterior.
+            els.card.classList.add("cv-demo-overlay-entrando");
             els.card.classList.remove("cv-demo-girando");
+            setTimeout(function () { els.card.classList.remove("cv-demo-overlay-entrando"); }, 450);
             resolve();
           }
           els.card.addEventListener("transitionend", alCompletar);

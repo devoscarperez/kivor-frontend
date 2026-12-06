@@ -31,3 +31,12 @@
      a girar, antes de recién entonces esconderse. */
   transition: opacity 0s linear 0s !important;
 }
+
+/* Al terminar el giro reaparece con un fundido suave (en vez de golpe o del
+   snap con demora que trae el CSS real) para no verse brusca contra el
+   fondo blanco de la placa. Se agrega justo al terminar el giro y se quita
+   poco después (ver ruta-cultivate-demo.js), para no interferir con el
+   fundido propio del flip real hacia la ruta. */
+.cv-card.cv-demo-overlay-entrando .cv-overlay-frente {
+  transition: opacity 450ms ease-out !important;
+}
