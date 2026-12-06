@@ -1,0 +1,18 @@
+/* Ruta Cultívate — estilos exclusivos de la demo autoejecutable.
+   Todo lo demás (arte, tarjeta, stickers, festejo) viene de ruta-cultivate.css,
+   cargado antes que este archivo para que la cascada favorezca estas reglas
+   solo en lo que es específico de la demo: el giro inicial de arranque. */
+
+/* Estado "enrollado": varias vueltas completas antes de la cara de reposo,
+   sin transición (salto instantáneo) para arrancar el giro desde ahí. */
+.cv-demo-giro-inicial {
+  transition: none !important;
+  transform: rotateX(6deg) rotateY(1074deg); /* 3 vueltas completas + la inclinación de reposo (-6deg) */
+}
+
+/* Gira de vuelta a la posición de reposo en 5s: empieza muy rápido y
+   desacelera hasta detenerse por completo (cubic-bezier con salida muy lenta). */
+.cv-demo-girando {
+  transition: transform 5000ms cubic-bezier(.08, .82, .17, 1) !important;
+  transform: rotateX(6deg) rotateY(-6deg);
+}

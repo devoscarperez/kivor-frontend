@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Demo — Ruta Cultívate</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/ruta-cultivate.css">
+<link rel="stylesheet" href="css/ruta-cultivate-demo.css">
+<meta name="theme-color" content="#E7486E">
+</head>
+<body>
+
+<!-- Demo autoejecutable para mostrar la tarjeta Ruta Cultívate "en sociedad".
+     Copia independiente: no comparte lógica ni datos con ruta-cultivate.html
+     (nada de IndexedDB, QR ni códigos de autorización). Reutiliza el mismo
+     arte y el mismo css/ruta-cultivate.css para ser visualmente idéntica a
+     la tarjeta real. Secuencia: gira 5s desacelerando -> pausa 3s en la cara
+     de presentación (alias/vigencia de ejemplo) -> gira a la cara de ruta ->
+     entrega sticker 1, 2 y 3 -> festejo de premio con flores por 10s. -->
+
+<div class="app-cultivate">
+
+    <main class="cv-stage">
+
+        <div class="cv-scene" id="cvScene">
+
+            <div class="cv-card" id="cvCard">
+
+                <section class="cv-face cv-face--front">
+                    <img class="cv-art" src="assets/images/cultivate/frente.png" alt="Cultívate para florecer">
+                </section>
+
+                <section class="cv-face cv-face--back">
+                    <img class="cv-art" src="assets/images/cultivate/dorso.png" alt="Ruta de 15 estaciones">
+                    <div class="cv-stickers" id="cvStickers" aria-hidden="true"></div>
+                </section>
+
+                <div class="cv-overlay-frente" id="cvOverlayFrente">
+                    <div class="cv-estado-placa" id="cvEstadoPlaca">
+                        <div class="cv-placa-alias">Monse</div>
+                        <div class="cv-placa-estado">Tarjeta activa</div>
+                        <div class="cv-placa-vigencia">Válida hasta 12/2027</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Capa de festejo: lluvia de flores (idéntica a la real) -->
+    <div class="cv-festejo" id="cvFestejo" hidden>
+        <canvas id="cvCanvasFlores"></canvas>
+        <div class="cv-festejo-texto" id="cvFestejoTextoPremio">
+            <p class="cv-festejo-titulo">¡Felicitaciones!</p>
+            <p class="cv-festejo-sub">Tienes un premio sorpresa</p>
+            <p class="cv-festejo-frase">Gracias por seguir cultivándote para brillar.</p>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/ruta-cultivate-demo.js"></script>
+</body>
+</html>
