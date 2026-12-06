@@ -662,8 +662,6 @@
         setTimeout(res, 800);
       });
 
-      var mensajeCombinado = false;
-
       abrirRuta.then(function () {
         // la ruta ya es visible: recien ahora el sticker nuevo viaja hasta su estación
         renderEstado(tarjetaActual, idx);
@@ -672,7 +670,6 @@
         // una sola vez, con un único mensaje combinado, no con el festejo de premio
         // normal seguido del aviso de ruta completa.
         if (rutaCompleta(tarjetaActual)) {
-          mensajeCombinado = true;
           mostrarFestejoRuta("Tienes un premio sorpresa y completaste tu tarjeta 😍");
           return Promise.resolve();
         }
@@ -685,9 +682,7 @@
       }).then(function () {
         return new Promise(function (res) { setTimeout(res, 650); });
       }).then(function () {
-        // El mensaje combinado (premio + ruta completa) dura más que el festejo
-        // normal de premio, para darle tiempo a la clienta de leer ambos avisos juntos.
-        return lluviaDeFlores(mensajeCombinado ? 20000 : 15000);
+        return lluviaDeFlores(20000);
       }).then(function () {
         ocultarFestejoRuta();
         lockFlip(false);
