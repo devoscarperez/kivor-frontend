@@ -685,9 +685,9 @@
       }).then(function () {
         return new Promise(function (res) { setTimeout(res, 650); });
       }).then(function () {
-        // El mensaje combinado (premio + ruta completa) dura 15s más que el festejo
-        // normal, para darle tiempo a la clienta de leer ambos avisos juntos.
-        return lluviaDeFlores(mensajeCombinado ? 20000 : 5000);
+        // El mensaje combinado (premio + ruta completa) dura más que el festejo
+        // normal de premio, para darle tiempo a la clienta de leer ambos avisos juntos.
+        return lluviaDeFlores(mensajeCombinado ? 20000 : 15000);
       }).then(function () {
         ocultarFestejoRuta();
         lockFlip(false);
