@@ -210,6 +210,9 @@
   top: 0;
   width: 13%;
   height: 9%;
+  /* TEMPORAL — solo para ubicarla visualmente mientras probamos, se quita después */
+  border: 3px dashed red;
+  background: rgba(255, 0, 0, .15);
 }
 
 /* --- Stickers sobre la ruta --- */
