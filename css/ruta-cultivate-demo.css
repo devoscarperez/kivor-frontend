@@ -17,26 +17,3 @@
   transition: transform 10000ms cubic-bezier(.05, .9, .1, 1) !important;
   transform: rotateX(6deg) rotateY(-6deg);
 }
-
-/* La placa de alias/vigencia (cv-overlay-frente) no gira con las caras: no
-   tiene backface-visibility propio, solo se esconde en la tarjeta real
-   cuando se agrega la clase is-flipped. Nuestro giro no usa esa clase, así
-   que sin esto la placa queda pegada y visible durante toda la vuelta,
-   sin importar qué cara está de frente en cada instante. */
-.cv-card.cv-demo-giro-inicial .cv-overlay-frente,
-.cv-card.cv-demo-girando .cv-overlay-frente {
-  opacity: 0;
-  /* Sin esto, sigue heredando "transition: opacity 0s linear .35s" del CSS
-     real: la demora de .35s dejaba la placa visible un instante al empezar
-     a girar, antes de recién entonces esconderse. */
-  transition: opacity 0s linear 0s !important;
-}
-
-/* Al terminar el giro reaparece con un fundido suave (en vez de golpe o del
-   snap con demora que trae el CSS real) para no verse brusca contra el
-   fondo blanco de la placa. Se agrega justo al terminar el giro y se quita
-   poco después (ver ruta-cultivate-demo.js), para no interferir con el
-   fundido propio del flip real hacia la ruta. */
-.cv-card.cv-demo-overlay-entrando .cv-overlay-frente {
-  transition: opacity 450ms ease-out !important;
-}
