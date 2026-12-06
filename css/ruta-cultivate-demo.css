@@ -7,12 +7,13 @@
    sin transición (salto instantáneo) para arrancar el giro desde ahí. */
 .cv-demo-giro-inicial {
   transition: none !important;
-  transform: rotateX(6deg) rotateY(1074deg); /* 3 vueltas completas + la inclinación de reposo (-6deg) */
+  transform: rotateX(6deg) rotateY(2154deg); /* 6 vueltas completas + la inclinación de reposo (-6deg) */
 }
 
-/* Gira de vuelta a la posición de reposo en 5s: empieza muy rápido y
-   desacelera hasta detenerse por completo (cubic-bezier con salida muy lenta). */
+/* Gira de vuelta a la posición de reposo en 10s: empieza muy rápido y
+   desacelera gradualmente hasta detenerse por completo (cubic-bezier con
+   arranque muy pronunciado y salida muy lenta). */
 .cv-demo-girando {
-  transition: transform 5000ms cubic-bezier(.08, .82, .17, 1) !important;
+  transition: transform 10000ms cubic-bezier(.05, .9, .1, 1) !important;
   transform: rotateX(6deg) rotateY(-6deg);
 }

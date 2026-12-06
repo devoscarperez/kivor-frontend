@@ -197,7 +197,7 @@
   // ---------- Secuencia completa de la demo ----------
   function iniciarDemo() {
     girarInicio()
-      .then(function () { return esperar(3000); })
+      .then(function () { return esperar(2000); })
       .then(flipearARuta)
       .then(function () { return esperar(600); })
       .then(function () { return entregarSticker(0); })
