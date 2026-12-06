@@ -550,6 +550,14 @@
   border-top: 1px dashed var(--color-border-default, #d1d5db);
 }
 
+/* El "display: flex" de arriba es una regla de autor y por eso pisa el "display:
+   none" por defecto que el navegador aplica a [hidden] (de origen user-agent,
+   siempre pierde contra el autor). Sin esta regla explícita, el atributo hidden
+   no ocultaba nada. */
+.cv-controles[hidden] {
+  display: none;
+}
+
 .cv-controles-nota {
   flex-basis: 100%;
   text-align: center;

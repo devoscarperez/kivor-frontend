@@ -900,7 +900,13 @@
     adminHoldInicio = { x: punto.clientX, y: punto.clientY };
     adminHoldTimer = setTimeout(function () {
       adminHoldTimer = null;
-      mostrarAuthAdmin();
+      // El mismo gesto funciona como interruptor: si los controles ya están
+      // visibles, esconderlos de nuevo no requiere clave; solo mostrarlos la pide.
+      if (els.controles.hidden) {
+        mostrarAuthAdmin();
+      } else {
+        els.controles.hidden = true;
+      }
     }, ADMIN_HOLD_MS);
   }
 
