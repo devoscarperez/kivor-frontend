@@ -221,7 +221,6 @@
     els.inputEliminarAuth = document.getElementById("cvInputEliminarAuth");
     els.eliminarAuthError = document.getElementById("cvEliminarAuthError");
     els.btnEliminarCancelar = document.getElementById("btnEliminarCancelar");
-    els.metaHotzone = document.getElementById("cvMetaHotzone");
     els.metaOverlay = document.getElementById("cvMetaOverlay");
     els.formMetaAuth = document.getElementById("cvFormMetaAuth");
     els.inputMetaAuth = document.getElementById("cvInputMetaAuth");
@@ -992,8 +991,9 @@
       els.infoPopover.hidden = !els.infoPopover.hidden;
     });
 
-    els.metaHotzone.addEventListener("click", function (e) { e.stopPropagation(); });
-    configurarPresionLarga(els.metaHotzone, null, mostrarAuthMeta);
+    els.estadoPlaca.addEventListener("click", function (e) { e.stopPropagation(); });
+    els.estadoPlaca.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    configurarPresionLarga(els.estadoPlaca, null, mostrarAuthMeta);
 
     els.formDatos.addEventListener("submit", onSubmitDatos);
     els.formAuth.addEventListener("submit", onSubmitAuth);

@@ -133,7 +133,12 @@
    a los costados, no cuelga de los lados — eso se veía inconsistente entre
    navegadores). En el alto empieza arriba del recuadro blanco del arte (83.77%)
    para taparlo entero, incluido su borde, y sigue colgando del borde inferior
-   de la tarjeta. El color dice a simple vista si la tarjeta está activa o vencida. */
+   de la tarjeta. El color dice a simple vista si la tarjeta está activa o vencida.
+   Es un <button> real (no un div decorativo): mantener presionado ~3s aquí pide el
+   código de autorización para ver los metadatos. pointer-events: auto reactiva el
+   toque solo en esta zona (cv-overlay-frente, su contenedor, lo tiene en none para
+   dejar pasar el resto de los toques y que giren la tarjeta). El resto de las
+   declaraciones reinician los estilos por defecto del navegador para <button>. */
 .cv-estado-placa {
   position: absolute;
   left: 3%;
@@ -155,6 +160,13 @@
     0 10px 18px rgba(0,0,0,.24),
     0 22px 34px rgba(0,0,0,.20);
   transition: background .3s ease;
+  border: none;
+  font: inherit;
+  pointer-events: auto;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
 }
 
 .cv-estado-placa[hidden] {
@@ -186,21 +198,6 @@
   font-size: clamp(10px, 2.6vw, 12px);
   color: rgba(255,255,255,.8);
   line-height: 1.2;
-}
-
-/* franja invisible sobre la placa: doble tap abre el visor de metadatos.
-   Absorbe el tap a propósito (no gira la tarjeta) para que el gesto sea confiable.
-   Vive dentro de cv-face--front (no en cv-overlay-frente): dentro de un elemento con
-   backface-visibility en un árbol preserve-3d, el hit-testing de hijos interactivos
-   es poco confiable en algunos navegadores. Solo cubre el ancho de la tarjeta, no
-   el vuelo de la placa, pero eso no afecta el gesto porque el texto igual cae ahí. */
-.cv-meta-hotzone {
-  position: absolute;
-  left: 3%;
-  right: 3%;
-  top: 82%;
-  bottom: 0;
-  cursor: pointer;
 }
 
 /* --- Stickers sobre la ruta --- */
