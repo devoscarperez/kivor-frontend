@@ -26,4 +26,8 @@
 .cv-card.cv-demo-giro-inicial .cv-overlay-frente,
 .cv-card.cv-demo-girando .cv-overlay-frente {
   opacity: 0;
+  /* Sin esto, sigue heredando "transition: opacity 0s linear .35s" del CSS
+     real: la demora de .35s dejaba la placa visible un instante al empezar
+     a girar, antes de recién entonces esconderse. */
+  transition: opacity 0s linear 0s !important;
 }
