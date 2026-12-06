@@ -40,6 +40,10 @@
                     <div class="cv-vencida" id="cvVencida" hidden>
                         Tarjeta vencida — pide a tu recepcionista el código de reinicio.
                     </div>
+
+                    <!-- Zona sin marca visual: mantener presionado ~3s aquí pide el código
+                         de administradora para mostrar los controles de regularización. -->
+                    <div class="cv-admin-hotzone" id="cvAdminHotzone" aria-hidden="true"></div>
                 </section>
 
                 <!-- Capa sin "overflow:hidden": la placa necesita colgar fuera del borde de la
@@ -163,6 +167,19 @@
 
     </div>
 
+    <!-- Capa de autorización para mostrar los controles de regularización de avance:
+         se abre al mantener presionada la cvAdminHotzone en el dorso durante ~3s. -->
+    <div class="cv-creacion" id="cvAdminOverlay" hidden>
+        <form class="cv-creacion-panel" id="cvFormAdminAuth">
+            <h2 class="cv-creacion-titulo">Controles de administradora</h2>
+            <label class="cv-creacion-label" for="cvInputAdminAuth">Código de autorización</label>
+            <input class="cv-creacion-input" id="cvInputAdminAuth" type="password" inputmode="numeric" placeholder="····" required>
+            <p class="cv-creacion-error" id="cvAdminAuthError" hidden>Código incorrecto. Intenta nuevamente.</p>
+            <button class="cv-btn cv-btn--crear" type="submit">Ver controles</button>
+            <button class="cv-btn cv-btn--reset" id="btnAdminAuthCancelar" type="button">Cancelar</button>
+        </form>
+    </div>
+
     <!-- Capa de festejo: lluvia de flores -->
     <div class="cv-festejo" id="cvFestejo" hidden>
         <canvas id="cvCanvasFlores"></canvas>
@@ -179,8 +196,9 @@
         </div>
     </div>
 
-    <!-- Controles de prueba: simulan las 3 acciones que en producción llegan por QR -->
-    <section class="cv-controles" aria-label="Controles de prueba">
+    <!-- Controles de prueba: simulan las 3 acciones que en producción llegan por QR.
+         Ocultos por defecto; se muestran tras autorizar en cvAdminOverlay (ver cvAdminHotzone). -->
+    <section class="cv-controles" id="cvControles" aria-label="Controles de prueba" hidden>
         <p class="cv-controles-nota">Simulación — en producción cada acción llega leyendo un código QR que entrega la recepcionista.</p>
         <button class="cv-btn cv-btn--crear" id="btnCrearTarjeta" type="button">Crear tarjeta</button>
         <button class="cv-btn cv-btn--premio" id="btnAsignarPremio" type="button" disabled>Asignar premio</button>

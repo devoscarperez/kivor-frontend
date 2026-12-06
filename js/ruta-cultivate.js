@@ -241,6 +241,13 @@
     els.inputStickerAuth = document.getElementById("cvInputStickerAuth");
     els.stickerAuthError = document.getElementById("cvStickerAuthError");
     els.btnStickerCancelar = document.getElementById("btnStickerCancelar");
+    els.controles = document.getElementById("cvControles");
+    els.adminHotzone = document.getElementById("cvAdminHotzone");
+    els.adminOverlay = document.getElementById("cvAdminOverlay");
+    els.formAdminAuth = document.getElementById("cvFormAdminAuth");
+    els.inputAdminAuth = document.getElementById("cvInputAdminAuth");
+    els.adminAuthError = document.getElementById("cvAdminAuthError");
+    els.btnAdminAuthCancelar = document.getElementById("btnAdminAuthCancelar");
   }
 
   function renderHojas() {
@@ -856,6 +863,65 @@
     mostrarPanelMeta();
   }
 
+  // ---------- Controles de administradora (mantener presionada la esquina del dorso ~3s) ----------
+  // Gesto deliberadamente "ilógico": nadie sostiene el dedo quieto varios segundos sobre la
+  // tarjeta sin saber que ahí pasa algo, a diferencia de un tap o doble tap que sí puede
+  // ocurrir por explorar. Se cancela si suelta antes de tiempo o si mueve el dedo.
+  var ADMIN_HOLD_MS = 3000;
+  var ADMIN_MOVE_TOLERANCIA = 10; // px
+  var adminHoldTimer = null;
+  var adminHoldInicio = null;
+
+  function mostrarAuthAdmin() {
+    els.formAdminAuth.reset();
+    els.adminAuthError.hidden = true;
+    els.adminOverlay.hidden = false;
+  }
+
+  function ocultarAuthAdmin() {
+    els.adminOverlay.hidden = true;
+  }
+
+  function onSubmitAdminAuth(e) {
+    e.preventDefault();
+    if (els.inputAdminAuth.value !== AUTH_CODE_CREACION) {
+      els.adminAuthError.hidden = false;
+      els.inputAdminAuth.value = "";
+      els.inputAdminAuth.focus();
+      return;
+    }
+    ocultarAuthAdmin();
+    els.controles.hidden = false;
+  }
+
+  function iniciarPresionAdmin(e) {
+    if (adminHoldTimer) return;
+    var punto = e.touches ? e.touches[0] : e;
+    adminHoldInicio = { x: punto.clientX, y: punto.clientY };
+    adminHoldTimer = setTimeout(function () {
+      adminHoldTimer = null;
+      mostrarAuthAdmin();
+    }, ADMIN_HOLD_MS);
+  }
+
+  function moverPresionAdmin(e) {
+    if (!adminHoldTimer || !adminHoldInicio) return;
+    var punto = e.touches ? e.touches[0] : e;
+    var dx = punto.clientX - adminHoldInicio.x;
+    var dy = punto.clientY - adminHoldInicio.y;
+    if (Math.sqrt(dx * dx + dy * dy) > ADMIN_MOVE_TOLERANCIA) {
+      cancelarPresionAdmin();
+    }
+  }
+
+  function cancelarPresionAdmin() {
+    if (adminHoldTimer) {
+      clearTimeout(adminHoldTimer);
+      adminHoldTimer = null;
+    }
+    adminHoldInicio = null;
+  }
+
   // ---------- Boot ----------
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -884,6 +950,18 @@
     els.formMetaAuth.addEventListener("submit", onSubmitMetaAuth);
     els.btnMetaAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
     els.btnMetaCerrar.addEventListener("click", function (e) { e.stopPropagation(); ocultarMeta(); });
+
+    els.adminHotzone.addEventListener("mousedown", function (e) { e.stopPropagation(); iniciarPresionAdmin(e); });
+    els.adminHotzone.addEventListener("touchstart", function (e) { e.stopPropagation(); iniciarPresionAdmin(e); }, { passive: true });
+    els.adminHotzone.addEventListener("mousemove", moverPresionAdmin);
+    els.adminHotzone.addEventListener("touchmove", moverPresionAdmin, { passive: true });
+    els.adminHotzone.addEventListener("mouseup", cancelarPresionAdmin);
+    els.adminHotzone.addEventListener("mouseleave", cancelarPresionAdmin);
+    els.adminHotzone.addEventListener("touchend", cancelarPresionAdmin);
+    els.adminHotzone.addEventListener("touchcancel", cancelarPresionAdmin);
+    els.adminHotzone.addEventListener("click", function (e) { e.stopPropagation(); });
+    els.formAdminAuth.addEventListener("submit", onSubmitAdminAuth);
+    els.btnAdminAuthCancelar.addEventListener("click", function (e) { e.stopPropagation(); ocultarAuthAdmin(); });
 
     els.infoBtn.addEventListener("click", function (e) {
       e.stopPropagation();
