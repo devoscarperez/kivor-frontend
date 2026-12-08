@@ -644,6 +644,16 @@
     max-height:112px;
     overflow-y:auto;
     touch-action:pan-y;
+    /* Scrollbar nativa oculta: en algunos navegadores/WebView de
+       Android reserva una franja táctil propia encima de las primeras
+       filas -se veía como una mancha gris y, peor, interceptaba el
+       arrastre en vez de dejarlo pasar al scroll del contenido. Sigue
+       siendo scrolleable igual, solo sin el indicador visual. */
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+}
+.ticket .atenciones-lista::-webkit-scrollbar{
+    display:none;
 }
 .ticket .ficha-wrap{min-width:0}
 .ticket .ficha-vacio{
