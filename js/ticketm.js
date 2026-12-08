@@ -24,11 +24,35 @@ const STATUS_ES = {
 let ticketsDelDia = [];
 let indiceActual = 0;
 
-// Filtros: por defecto, "hoy" y todos los status — igual que el
-// comportamiento actual. Solo cambian si el usuario los toca.
+// Filtros: por defecto, "hoy" y todos los status. Se guardan en
+// sessionStorage para que un F5 o un pull-to-refresh del navegador
+// (ambos recargan la página desde cero) no los reinicie -solo el
+// botón ⟳ los reinicia explícitamente a los valores por defecto.
+const FILTROM_KEY_DESDE = "ticketm_filtro_desde";
+const FILTROM_KEY_HASTA = "ticketm_filtro_hasta";
+const FILTROM_KEY_STATUS = "ticketm_filtro_status";
+
 let filtroDesde = null;
 let filtroHasta = null;
 let filtroStatus = [];
+
+function cargarFiltrosGuardadosM() {
+    filtroDesde = sessionStorage.getItem(FILTROM_KEY_DESDE) || hoyISOM();
+    filtroHasta = sessionStorage.getItem(FILTROM_KEY_HASTA) || hoyISOM();
+
+    try {
+        const statusGuardado = sessionStorage.getItem(FILTROM_KEY_STATUS);
+        filtroStatus = statusGuardado ? JSON.parse(statusGuardado) : [];
+    } catch {
+        filtroStatus = [];
+    }
+}
+
+function guardarFiltrosM() {
+    sessionStorage.setItem(FILTROM_KEY_DESDE, filtroDesde);
+    sessionStorage.setItem(FILTROM_KEY_HASTA, filtroHasta);
+    sessionStorage.setItem(FILTROM_KEY_STATUS, JSON.stringify(filtroStatus));
+}
 
 function authHeadersM() {
     const t = sessionStorage.getItem("access_token");
@@ -1518,11 +1542,23 @@ function aplicarFiltros() {
     filtroStatus = Array.from(document.querySelectorAll("#fStatusChips .ticketm-status-chip.activo"))
         .map(chip => chip.dataset.status);
 
+    guardarFiltrosM();
     cerrarPanelFiltros();
     cargarTicketsDelDia();
 }
 
-document.getElementById("btnRefrescarM").addEventListener("click", cargarTicketsDelDia);
+// El botón ⟳ es el único gesto que reinicia los filtros a los valores
+// por defecto (hoy, todos los status) -un F5 o un pull-to-refresh del
+// navegador, en cambio, deben respetar lo que el usuario dejó elegido.
+function reiniciarFiltrosYRecargarM() {
+    filtroDesde = hoyISOM();
+    filtroHasta = hoyISOM();
+    filtroStatus = [];
+    guardarFiltrosM();
+    cargarTicketsDelDia();
+}
+
+document.getElementById("btnRefrescarM").addEventListener("click", reiniciarFiltrosYRecargarM);
 document.getElementById("btnFiltros").addEventListener("click", () => {
     const abierto = document.getElementById("panelFiltros").hidden === false;
     if (abierto) cerrarPanelFiltros();
@@ -1531,6 +1567,7 @@ document.getElementById("btnFiltros").addEventListener("click", () => {
 document.getElementById("btnAplicarFiltrosM").addEventListener("click", aplicarFiltros);
 
 actualizarFechaCabeceraM();
+cargarFiltrosGuardadosM();
 construirChipsStatus();
 inicializarArrastreNumero();
 inicializarArrastreStatus();
