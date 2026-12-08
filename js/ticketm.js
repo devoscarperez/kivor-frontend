@@ -579,6 +579,38 @@ function inicializarArrastreNumero() {
     }, { passive: true });
 }
 
+// El scroll táctil nativo de .atenciones-lista no se engancha en
+// algunos navegadores/WebView de Android -el arrastre completo se lo
+// lleva el scroll de la página en vez de la lista (comprobado en
+// dispositivo real). Mismo criterio que el talón de status/número:
+// touch-action:none en el CSS y acá se mueve scrollTop a mano según
+// el delta del dedo, sin depender del navegador.
+function inicializarArrastreAtencionesLista() {
+    const slot = document.getElementById("ticketmSlot");
+    let lista = null;
+    let inicioY = null;
+    let scrollInicio = 0;
+
+    slot.addEventListener("touchstart", (e) => {
+        lista = e.target.closest(".atenciones-lista");
+        inicioY = lista ? e.touches[0].clientY : null;
+        scrollInicio = lista ? lista.scrollTop : 0;
+    }, { passive: true });
+
+    slot.addEventListener("touchmove", (e) => {
+        if (!lista || inicioY === null) return;
+
+        const deltaY = inicioY - e.touches[0].clientY;
+        lista.scrollTop = scrollInicio + deltaY;
+        e.preventDefault();
+    }, { passive: false });
+
+    slot.addEventListener("touchend", () => {
+        lista = null;
+        inicioY = null;
+    }, { passive: true });
+}
+
 // El cajón del status: doble-tap para abrir (se despega del ticket),
 // arrastre vertical mientras está abierto para ciclar el estado, y un
 // tap simple para cerrarlo -cerrar es lo que guarda el cambio de
@@ -1660,6 +1692,7 @@ actualizarFechaCabeceraM();
 cargarFiltrosGuardadosM();
 construirChipsStatus();
 inicializarArrastreNumero();
+inicializarArrastreAtencionesLista();
 inicializarArrastreStatus();
 inicializarCierreAfueraStatus();
 inicializarCajonAbono();
