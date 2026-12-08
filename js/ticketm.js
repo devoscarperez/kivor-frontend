@@ -226,31 +226,32 @@ function construirTicketHTML(t, contador) {
                         <div class="dorso-lista" id="dorsoLista"></div>
                         <div class="dorso-agregar">
                             <button type="button" class="dorso-agregar-toggle" id="dorsoAgregarToggle">+ Agregar atención</button>
-                            <div class="dorso-agregar-form" id="dorsoAgregarForm" hidden>
-                                <div class="dorso-campo">
-                                    <span class="dorso-campo-label">Clienta</span>
-                                    <div id="dorsoClienteCampo">
-                                        <button type="button" class="dorso-usar-titular" id="dorsoUsarTitular">Usar titular</button>
-                                        <input type="text" class="dorso-buscador-input" id="dorsoClienteInput" placeholder="o buscar clienta...">
-                                        <div class="dorso-buscador-resultados" id="dorsoClienteResultados"></div>
-                                    </div>
-                                </div>
-                                <div class="dorso-campo">
-                                    <span class="dorso-campo-label">Profesional</span>
-                                    <div id="dorsoProfesionalCampo">
-                                        <input type="text" class="dorso-buscador-input" id="dorsoProfesionalInput" placeholder="Buscar profesional...">
-                                        <div class="dorso-buscador-resultados" id="dorsoProfesionalResultados"></div>
-                                    </div>
-                                </div>
-                                <div class="dorso-campo dorso-campo-fecha">
-                                    <input type="date" id="dorsoFechaInput">
-                                    <input type="time" id="dorsoHoraInput">
-                                </div>
-                                <button type="button" class="dorso-confirmar" id="dorsoConfirmarBtn" disabled>Confirmar</button>
-                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
+            <div class="ticket-ingreso" id="ticketIngreso" hidden>
+                <div class="ticket-ingreso-titulo">+ Agregar atención</div>
+                <div class="dorso-campo">
+                    <span class="dorso-campo-label">Clienta</span>
+                    <div id="dorsoClienteCampo">
+                        <button type="button" class="dorso-usar-titular" id="dorsoUsarTitular">Usar titular</button>
+                        <input type="text" class="dorso-buscador-input" id="dorsoClienteInput" placeholder="o buscar clienta...">
+                        <div class="dorso-buscador-resultados" id="dorsoClienteResultados"></div>
+                    </div>
+                </div>
+                <div class="dorso-campo">
+                    <span class="dorso-campo-label">Profesional</span>
+                    <div id="dorsoProfesionalCampo">
+                        <input type="text" class="dorso-buscador-input" id="dorsoProfesionalInput" placeholder="Buscar profesional...">
+                        <div class="dorso-buscador-resultados" id="dorsoProfesionalResultados"></div>
+                    </div>
+                </div>
+                <div class="dorso-campo dorso-campo-fecha">
+                    <input type="date" id="dorsoFechaInput">
+                    <input type="time" id="dorsoHoraInput">
+                </div>
+                <button type="button" class="dorso-confirmar" id="dorsoConfirmarBtn" disabled>Confirmar</button>
             </div>
         </div>
     `;
@@ -405,6 +406,18 @@ function ajustarAltoGiro() {
     const flip = document.getElementById("ticketFlip");
     if (!flip) return;
 
+    // El ingreso de atención es un overlay encima de .ticket-flip, no
+    // una de sus caras -se mide por separado con scrollHeight (ese sí
+    // refleja el contenido real aunque esté clipeado por inset:0,
+    // justo lo que se necesita para que el ticket crezca si el
+    // formulario no entra en el alto que tenía el dorso).
+    const ingreso = document.getElementById("ticketIngreso");
+    if (ingreso && !ingreso.hidden) {
+        const maxAltoIngreso = window.innerHeight * 0.7;
+        flip.style.height = `${Math.min(ingreso.scrollHeight, maxAltoIngreso)}px`;
+        return;
+    }
+
     const girado = flip.classList.contains("girado");
     const activa = girado ? flip.querySelector(".cara-dorso") : flip.querySelector(".cara-frente");
     if (!activa) return;
@@ -464,6 +477,8 @@ function renderActual() {
     ultimoTapNombre = 0;
     ultimoTapAtenciones = 0;
     dorsoSeleccion = { clienteId: null, clienteNombre: "", profesionalId: null, profesionalNombre: "" };
+
+    ingresoAbierto = false;
 
     atencionesActuales = [];
     indiceAtencionActual = 0;
@@ -1056,7 +1071,7 @@ function inicializarGiroAtenciones() {
 function inicializarCierreAfueraGiro() {
     document.addEventListener("click", (e) => {
         const flip = document.getElementById("ticketFlip");
-        if (!flip || !flip.classList.contains("girado")) return;
+        if (!flip) return;
 
         // e.composedPath() (no e.target.closest) a propósito: al
         // seleccionar una clienta/profesional de los resultados, ese
@@ -1074,6 +1089,17 @@ function inicializarCierreAfueraGiro() {
             (el) => el.classList && el.classList.contains("ticket")
         );
         if (dentroDelTicket) return;
+
+        // El ingreso de atención es un overlay sobre el ticket ya
+        // girado: tocar afuera primero cierra el overlay (vuelve al
+        // listado de atenciones) -no además des-gira el ticket en el
+        // mismo toque, como se pidió explícitamente.
+        if (ingresoAbierto) {
+            cerrarIngresoAtencion();
+            return;
+        }
+
+        if (!flip.classList.contains("girado")) return;
 
         flip.classList.remove("girado");
         ajustarAltoGiro();
@@ -1097,6 +1123,47 @@ function alternarGiroTicket() {
 let dorsoSeleccion = { clienteId: null, clienteNombre: "", profesionalId: null, profesionalNombre: "" };
 let dorsoClienteBusquedaTimeout = null;
 let dorsoProfesionalBusquedaTimeout = null;
+
+// El ingreso de atención ocupa el ticket completo (tapa status y
+// número) en vez de vivir como un formulario angosto dentro del
+// dorso -se pidió así explícitamente para que, al ingresar varios
+// datos seguidos, el usuario no tenga que buscar el campo siguiente
+// con la vista. Confirmar guarda y limpia sin cerrar, para encadenar
+// varias atenciones seguidas; solo tocar afuera del ticket cierra.
+let ingresoAbierto = false;
+
+function abrirIngresoAtencion() {
+    const ingreso = document.getElementById("ticketIngreso");
+    if (!ingreso) return;
+
+    ingresoAbierto = true;
+    ingreso.hidden = false;
+    limpiarFormularioIngreso();
+    ajustarAltoGiro();
+
+    setTimeout(() => {
+        const inputClienta = document.getElementById("dorsoClienteInput");
+        if (inputClienta) inputClienta.focus();
+    }, 50);
+}
+
+function cerrarIngresoAtencion() {
+    const ingreso = document.getElementById("ticketIngreso");
+    if (!ingreso) return;
+
+    ingresoAbierto = false;
+    ingreso.hidden = true;
+    limpiarFormularioIngreso();
+    ajustarAltoGiro();
+}
+
+function limpiarFormularioIngreso() {
+    dorsoLimpiarCliente();
+    dorsoLimpiarProfesional();
+    document.getElementById("dorsoFechaInput").value = "";
+    document.getElementById("dorsoHoraInput").value = "";
+    dorsoActualizarBotonConfirmar();
+}
 
 function renderDorso() {
     const lista = document.getElementById("dorsoLista");
@@ -1253,6 +1320,11 @@ function dorsoSeleccionarCliente(id, nombre) {
     campo.innerHTML = `<span class="dorso-seleccion">${escapeHtmlM(nombre)} <button type="button" data-limpiar-cliente>cambiar</button></span>`;
     dorsoActualizarBotonConfirmar();
     ajustarAltoGiro();
+
+    // Foco automático al siguiente campo -así el usuario sigue
+    // ingresando sin tener que tocar manualmente el campo siguiente.
+    const inputProfesional = document.getElementById("dorsoProfesionalInput");
+    if (inputProfesional) inputProfesional.focus();
 }
 
 function dorsoLimpiarCliente() {
@@ -1277,6 +1349,17 @@ function dorsoSeleccionarProfesional(id, nombre) {
     campo.innerHTML = `<span class="dorso-seleccion">${escapeHtmlM(nombre)} <button type="button" data-limpiar-profesional>cambiar</button></span>`;
     dorsoActualizarBotonConfirmar();
     ajustarAltoGiro();
+
+    // Foco automático al campo de fecha -mismo criterio que clienta.
+    // showPicker() no está disponible en todos los navegadores; si
+    // falla, el focus solo ya deja el campo listo para escribir.
+    const inputFecha = document.getElementById("dorsoFechaInput");
+    if (inputFecha) {
+        inputFecha.focus();
+        if (inputFecha.showPicker) {
+            try { inputFecha.showPicker(); } catch { /* no soportado, foco basta */ }
+        }
+    }
 }
 
 function dorsoLimpiarProfesional() {
@@ -1404,8 +1487,15 @@ async function dorsoConfirmarAtencion() {
         }
 
         await cargarAtenciones(actual.ticket_id);
-        dorsoCerrarFormularioAgregar();
+
+        // A diferencia del resto de las acciones del dorso, Confirmar
+        // no cierra el ingreso -limpia y deja el foco listo para
+        // encadenar la siguiente atención sin salir del ticket.
+        limpiarFormularioIngreso();
         mostrarToastM("Atención agregada");
+
+        const inputClienta = document.getElementById("dorsoClienteInput");
+        if (inputClienta) inputClienta.focus();
 
     } catch (error) {
         console.error("Error agregando atención:", error);
@@ -1413,23 +1503,12 @@ async function dorsoConfirmarAtencion() {
     }
 }
 
-function dorsoCerrarFormularioAgregar() {
-    document.getElementById("dorsoAgregarForm").hidden = true;
-    dorsoLimpiarCliente();
-    dorsoLimpiarProfesional();
-    document.getElementById("dorsoFechaInput").value = "";
-    document.getElementById("dorsoHoraInput").value = "";
-    ajustarAltoGiro();
-}
-
 function inicializarDorsoAgregar() {
     const slot = document.getElementById("ticketmSlot");
 
     slot.addEventListener("click", (e) => {
         if (e.target.closest("#dorsoAgregarToggle")) {
-            const form = document.getElementById("dorsoAgregarForm");
-            form.hidden = !form.hidden;
-            ajustarAltoGiro();
+            abrirIngresoAtencion();
             return;
         }
 
@@ -1495,6 +1574,17 @@ function inicializarDorsoAgregar() {
 
         if (e.target.matches("#dorsoFechaInput, #dorsoHoraInput")) {
             dorsoActualizarBotonConfirmar();
+        }
+    });
+
+    slot.addEventListener("change", (e) => {
+        if (!e.target.matches("#dorsoFechaInput") || !e.target.value) return;
+
+        const inputHora = document.getElementById("dorsoHoraInput");
+        if (!inputHora) return;
+        inputHora.focus();
+        if (inputHora.showPicker) {
+            try { inputHora.showPicker(); } catch { /* no soportado, foco basta */ }
         }
     });
 }
