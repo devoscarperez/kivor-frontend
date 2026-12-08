@@ -644,6 +644,12 @@
     max-height:112px;
     overflow-y:auto;
     touch-action:pan-y;
+    /* Cuando quedan pocas filas de sobra (poco rango real de scroll),
+       el gesto agotaba el scroll interno casi de inmediato y el resto
+       del arrastre se lo comía el scroll de la página (.ticketm-stage),
+       moviendo el ticket completo en vez de quedarse en la lista -eso
+       es scroll chaining. contain corta esa propagación al padre. */
+    overscroll-behavior-y:contain;
     /* Scrollbar nativa oculta: en algunos navegadores/WebView de
        Android reserva una franja táctil propia encima de las primeras
        filas -se veía como una mancha gris y, peor, interceptaba el
