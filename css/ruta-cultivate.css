@@ -160,10 +160,7 @@
     0 10px 18px rgba(0,0,0,.24),
     0 22px 34px rgba(0,0,0,.20);
   transition: background .3s ease;
-  border: none;
-  font: inherit;
-  appearance: none;
-  -webkit-appearance: none;
+  cursor: pointer;
   pointer-events: auto;
   -webkit-touch-callout: none;
   -webkit-user-select: none;

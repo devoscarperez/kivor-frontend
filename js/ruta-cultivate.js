@@ -993,6 +993,14 @@
 
     els.estadoPlaca.addEventListener("click", function (e) { e.stopPropagation(); });
     els.estadoPlaca.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    // Equivalente por teclado al gesto de presión larga -ahora que es un
+    // <div role="button">, no dispara nada con Enter/Espacio por sí solo.
+    els.estadoPlaca.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      mostrarAuthMeta();
+    });
     configurarPresionLarga(els.estadoPlaca, null, mostrarAuthMeta);
 
     els.formDatos.addEventListener("submit", onSubmitDatos);
