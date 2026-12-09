@@ -162,6 +162,8 @@
   transition: background .3s ease;
   border: none;
   font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
   pointer-events: auto;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
