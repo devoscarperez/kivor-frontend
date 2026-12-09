@@ -337,6 +337,39 @@
     });
   }
 
+  // ---------- DIAGNÓSTICO TEMPORAL — quitar una vez resuelto el bug de
+  // la placa en blanco dentro del ícono de pantalla de inicio en iPhone.
+  // Muestra datos crudos (no depende del CSS de la placa) y los estilos
+  // computados reales de #cvEstadoPlaca, para distinguir un problema de
+  // datos de uno de CSS sin necesitar Safari Web Inspector/Mac. ----------
+  function actualizarDebugDiagnostico(tarjeta) {
+    var panel = document.getElementById("cvDebugPanel");
+    if (!panel) {
+      panel = document.createElement("pre");
+      panel.id = "cvDebugPanel";
+      panel.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:999999;" +
+        "background:#000;color:#0f0;font:10px/1.4 monospace;padding:6px 8px;" +
+        "margin:0;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto;";
+      document.body.appendChild(panel);
+    }
+
+    var cs = window.getComputedStyle(els.estadoPlaca);
+    var lineas = [
+      "DEBUG cvEstadoPlaca",
+      "tarjeta: " + (tarjeta ? "SI" : "NO/null"),
+      tarjeta ? ("alias=\"" + tarjeta.alias + "\" vigencia=" + tarjeta.fechaTerminoMes) : "",
+      "hidden(attr)=" + els.estadoPlaca.hidden,
+      "display=" + cs.display + " visibility=" + cs.visibility + " opacity=" + cs.opacity,
+      "background=" + cs.backgroundColor + " borderRadius=" + cs.borderRadius,
+      "width=" + cs.width + " height=" + cs.height,
+      "textContent alias=\"" + els.placaAlias.textContent + "\"",
+      "standalone=" + (window.navigator.standalone === true) +
+        " display-mode-standalone=" + window.matchMedia("(display-mode: standalone)").matches,
+      "cssSheets=" + Array.prototype.map.call(document.styleSheets, function (s) { return s.href; }).join(" | ")
+    ];
+    panel.textContent = lineas.join("\n");
+  }
+
   function renderEstado(tarjeta, nuevoIdx) {
     if (!tarjeta) {
       els.estadoPlaca.hidden = true;
@@ -347,6 +380,7 @@
       els.btnEliminar.disabled = true;
       els.btnForzarVencida.disabled = true;
       els.stickers.innerHTML = "";
+      actualizarDebugDiagnostico(tarjeta);
       return;
     }
 
@@ -366,6 +400,7 @@
     els.btnForzarVencida.disabled = false;
     els.btnPremio.disabled = !vigente || ganadas >= TOTAL_ESTACIONES;
 
+    actualizarDebugDiagnostico(tarjeta);
     renderStickers(tarjeta, nuevoIdx);
   }
 
