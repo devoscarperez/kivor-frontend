@@ -194,6 +194,7 @@ Cambio 1
     display: block;
     width: clamp(220px, 45vw, 380px);
     height: auto;
+    overflow: visible;
 
     opacity: 0;
     transition: opacity 0.4s ease;
@@ -203,6 +204,33 @@ Cambio 1
 
 .kivor-boot.visible {
     opacity: 1;
+}
+
+/* Homenaje a los terminales de los 80: en esta pantalla la marca es
+   la palabra/trazo, no el color de marca (navy/dorado de
+   logo-kivor.svg) -por eso el verde fosforo, igual al resto del
+   login (prompt, input, caret). */
+.kivor-phosphor {
+    fill: #a8ff9e;
+    filter: drop-shadow(0 0 18px rgba(168, 255, 158, 0.6));
+}
+
+/* La palabra y el cursor final parpadean juntos, a diferencia del
+   cursor de espera anterior (que parpadeaba solo, separado de la
+   marca). */
+.kivor-blink {
+    animation: kivorWordBlink 3.4s infinite;
+}
+
+@keyframes kivorWordBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kivor-blink {
+        animation: none;
+    }
 }
 
 .kivor-world {
@@ -705,49 +733,33 @@ CAmbio 1
     gap: 4px;
 }
 
-/* La marca KIVOR -absoluta, centrada sobre el resto, para poder
-   animarla a la esquina sin que el reflow de los demás elementos
-   (login/password) la empuje. #kivor-login queda centrado por el flex
-   de .kivor-terminal de arriba, en el mismo punto donde estaba la
-   marca -por eso no hace falta coordinar posiciones a mano entre
-   ambos, el centro del contenedor es el mismo para los dos.
-   align-items:center en vez de text-align:center en .kivor-boot: así
-   se centra el bloque del pre como una unidad rígida (todas sus
-   líneas conservan su alineación relativa exacta), en vez de centrar
-   cada línea del arte ASCII por separado -eso desalinearía el dibujo
-   de la K/I/V/O/R, que depende de que las columnas calcen igual en
-   todas las filas. */
+/* La marca KIVOR -absoluta, centrada sobre el resto (vertical y
+   horizontal), para poder animarla a la esquina sin que el reflow de
+   los demás elementos (login/password) la empuje. #kivor-login queda
+   centrado por el flex de .kivor-terminal de arriba, en el mismo
+   punto donde estaba la marca -por eso no hace falta coordinar
+   posiciones a mano entre ambos, el centro del contenedor es el
+   mismo para los dos. */
 .kivor-marca {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(1);
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
+    justify-content: center;
     transition: top .6s ease, left .6s ease, transform .6s ease;
 }
-/* El cursor de espera vive arriba de la barra dorada de la I en
-   logo-kivor.svg (esa barra queda al 22.4% del ancho del logo,
-   medido sobre el PNG fuente), no centrado bajo todo el bloque: por
-   eso se sale del centrado automático del flex (align-self:flex-start
-   + margin-left en %, que al ser .kivor-marca un flex-column de ancho
-   ajustado al propio logo, resuelve relativo al ancho del logo). */
-#kivorMarcaCursor {
-    align-self: flex-start;
-    margin-left: calc(22.4% - 5px);
-}
 /* Se achica a la esquina con el primer clic -ver iniciarDesdeEspera()
-   en login.js. El cursor de espera (sobre la I) no viaja con ella,
-   simplemente desaparece: ya cumplió su función de "toca para
+   en login.js. El cursor final (dentro del propio SVG) no viaja con
+   ella, simplemente desaparece: ya cumplió su función de "toca para
    empezar". */
 .kivor-marca.achicado {
     top: 18px;
     left: 18px;
     transform: translate(0, 0) scale(0.22);
 }
-.kivor-marca.achicado #kivorMarcaCursor {
+.kivor-marca.achicado #kivorWordCursor {
     display: none;
 }
 
