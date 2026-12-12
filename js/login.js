@@ -212,17 +212,6 @@ document.addEventListener("click", (e) => {
     input.focus();
 });
 
-// Solo la marca -las líneas "KIVOR SYSTEM TERMINAL v1.0" y
-// "UNAUTHORIZED ACCESS PROHIBITED" se sacaron del flujo (se pidió
-// eliminarlas del todo, no solo ocultarlas más adelante).
-const bootText = `K     K     I      V       V   OOOO    RRRRR
-K    K      I       V     V   O    O   R    R
-KKKK        I        V   V    O    O   RRRRR
-K    K      I         V V     O    O   R   R
-K     K     I          V       OOOO    R    R
-
-`;
-
 const bootEl = document.getElementById("kivor-boot");
 const loginEl = document.getElementById("kivor-login");
 const inputEl = document.getElementById("kivor-input");
@@ -231,7 +220,7 @@ const inputEl = document.getElementById("kivor-input");
 // "esperando" -el primer clic/tap (ver iniciarDesdeEspera) es lo que
 // arranca el resto del flujo.
 function typeBoot() {
-    bootEl.textContent = bootText;
+    bootEl.classList.add("visible");
 }
 
 async function authenticate(username, password) {

@@ -191,21 +191,18 @@ Cambio 1
 */
 
 .kivor-boot {
-    color: #a8ff9e;
-    font-family: "Courier New", monospace;
+    display: block;
+    width: clamp(220px, 45vw, 380px);
+    height: auto;
 
-    /* 👇 clave: tamaño adaptable */
-    font-size: clamp(0.55rem, 1.8vw, 0.95rem);
+    opacity: 0;
+    transition: opacity 0.4s ease;
 
-    line-height: 1.15;
-    white-space: pre;
-
-    text-shadow:
-        0 0 1px rgba(168,255,158,0.5),
-        0 0 4px rgba(168,255,158,0.3),
-        0 0 8px rgba(120,255,120,0.2);
-   
     animation: kivorPowerOn 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.kivor-boot.visible {
+    opacity: 1;
 }
 
 .kivor-world {
@@ -731,16 +728,15 @@ CAmbio 1
     gap: var(--space-1);
     transition: top .6s ease, left .6s ease, transform .6s ease;
 }
-/* El cursor de espera vive arriba de la I (columna 12 de 44 del
-   bootText, ver login.js), no centrado bajo todo el bloque: por eso
-   se sale del centrado automático del flex (align-self:flex-start +
-   margin-left calculado en ch, ver más abajo) en vez de depender de
-   align-items:center de .kivor-marca. */
+/* El cursor de espera vive arriba de la barra dorada de la I en
+   logo-kivor.svg (esa barra queda al 22.4% del ancho del logo,
+   medido sobre el PNG fuente), no centrado bajo todo el bloque: por
+   eso se sale del centrado automático del flex (align-self:flex-start
+   + margin-left en %, que al ser .kivor-marca un flex-column de ancho
+   ajustado al propio logo, resuelve relativo al ancho del logo). */
 #kivorMarcaCursor {
     align-self: flex-start;
-    margin-left: calc(12.5ch - 5px);
-    font-family: "Courier New", monospace;
-    font-size: clamp(0.55rem, 1.8vw, 0.95rem);
+    margin-left: calc(22.4% - 5px);
 }
 /* Se achica a la esquina con el primer clic -ver iniciarDesdeEspera()
    en login.js. El cursor de espera (sobre la I) no viaja con ella,
@@ -835,11 +831,6 @@ CAmbio 1
     }
 }
 
-@media (max-width: 420px) {
-    .kivor-boot {
-        font-size: 0.5rem;
-    }
-}
 
 
 @keyframes kivorPowerOn {
