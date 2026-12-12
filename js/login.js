@@ -7,7 +7,6 @@ const screen = document.querySelector('.kivor-screen');
 // de la V, a la espera de un clic/tap -recién ahí arranca el login.
 let stage = "esperando";
 let loginValue = "";
-let showPassword = false;
 
 input.focus();
 setTimeout(() => {
@@ -18,9 +17,7 @@ setTimeout(() => {
 input.addEventListener('input', () => {
 
     if (stage === "password") {
-        text.textContent = showPassword
-            ? input.value
-            : "*".repeat(input.value.length);
+        text.textContent = "*".repeat(input.value.length);
     } else {
         text.textContent = input.value;
     }
@@ -28,25 +25,6 @@ input.addEventListener('input', () => {
 
 /* ENTER */
 input.addEventListener('keydown', (e) => {
-
-    if (e.key === "F2") {
-        if (stage === "password") {
-            e.preventDefault();
-
-            showPassword = !showPassword;
-
-            text.textContent = showPassword
-                ? input.value
-                : "*".repeat(input.value.length);
-
-            input.type = showPassword ? "text" : "password";
-
-            const btn = document.getElementById("toggle-password");
-            if (btn) btn.textContent = showPassword ? "[OCULTAR]" : "[MOSTRAR]";
-        }
-
-        return;
-    }
 
     if (e.key === 'Enter') {
 
@@ -78,17 +56,14 @@ input.addEventListener('keydown', (e) => {
 });
 
 // Primer clic: arranca el login (achica la marca, pide el usuario).
-// Cualquier clic después de eso (salvo el botón de mostrar/ocultar
-// password) solo mantiene el foco en el input invisible, igual que
-// antes.
+// Cualquier clic después de eso solo mantiene el foco en el input
+// invisible, igual que antes.
 document.addEventListener('click', (e) => {
 
     if (stage === "esperando") {
         iniciarDesdeEspera();
         return;
     }
-
-    if (e.target.id === "toggle-password") return;
 
     input.focus();
 });
@@ -156,8 +131,6 @@ function mostrarMensajeCentral(texto) {
 function changePrompt(newPrompt) {
     const line = document.getElementById("kivor-login");
 
-    const isPasswordPrompt = stage === "password";
-
     // 🔥 limpiar completamente
     line.innerHTML = "";
 
@@ -176,42 +149,8 @@ function changePrompt(newPrompt) {
     line.appendChild(textSpan);
     line.appendChild(caretSpan);
 
-    // SOLO si es password
-    if (isPasswordPrompt) {
-        const btn = document.createElement("button");
-        btn.id = "toggle-password";
-        btn.type = "button";
-        btn.textContent = showPassword ? "[OCULTAR]" : "[MOSTRAR]";
-
-        line.appendChild(btn);
-    }
-
     text = document.getElementById("kivor-text");
 }
-
-document.addEventListener("click", (e) => {
-
-    if (e.target.id !== "toggle-password") return;
-    if (stage !== "password") return;
-
-    showPassword = !showPassword;
-
-    const btn = document.getElementById("toggle-password");
-
-    if (showPassword) {
-        text.textContent = input.value;
-        input.type = "text";
-
-        if (btn) btn.textContent = "[OCULTAR]";
-    } else {
-        text.textContent = "*".repeat(input.value.length);
-        input.type = "password";
-
-        if (btn) btn.textContent = "[MOSTRAR]";
-    }
-
-    input.focus();
-});
 
 const bootEl = document.getElementById("kivor-boot");
 const loginEl = document.getElementById("kivor-login");
