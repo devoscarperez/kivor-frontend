@@ -212,7 +212,21 @@ Cambio 1
    login (prompt, input, caret). */
 .kivor-phosphor {
     fill: #a8ff9e;
-    filter: drop-shadow(0 0 18px rgba(168, 255, 158, 0.6));
+}
+
+/* La "K invertida" (flecha + barra de la I pegada, el mismo icono de
+   logo-kivor.svg) queda al frente: mas grande y con el brillo mas
+   fuerte, como si estuviera mas cerca del tubo CRT. */
+.kivor-word-front {
+    filter: drop-shadow(0 0 18px rgba(168, 255, 158, 0.75));
+}
+
+/* V-O-R y el cursor quedan un paso atras: mas tenues, brillo mas
+   difuso. El translate(18 0) compensa el espacio que gana la K
+   invertida al agrandarse en .kivor-word-front. */
+.kivor-word-back {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 8px rgba(168, 255, 158, 0.45));
 }
 
 /* La palabra y el cursor final parpadean juntos, a diferencia del
