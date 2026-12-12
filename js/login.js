@@ -215,9 +215,7 @@ document.addEventListener("click", (e) => {
 // Solo la marca -las líneas "KIVOR SYSTEM TERMINAL v1.0" y
 // "UNAUTHORIZED ACCESS PROHIBITED" se sacaron del flujo (se pidió
 // eliminarlas del todo, no solo ocultarlas más adelante).
-const bootText = `
-
-K     K     I      V       V   OOOO    RRRRR
+const bootText = `K     K     I      V       V   OOOO    RRRRR
 K    K      I       V     V   O    O   R    R
 KKKK        I        V   V    O    O   RRRRR
 K    K      I         V V     O    O   R   R
