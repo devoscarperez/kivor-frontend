@@ -97,6 +97,7 @@ function iniciarDesdeEspera() {
     if (stage !== "esperando") return;
 
     document.getElementById("kivorMarca").classList.add("achicado");
+    document.getElementById("kivorIsotipo").classList.add("visible");
 
     stage = "login";
     changePrompt("login ");

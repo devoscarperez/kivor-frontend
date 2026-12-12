@@ -762,19 +762,62 @@ CAmbio 1
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: top .6s ease, left .6s ease, transform .6s ease;
+    opacity: 1;
+    transition: opacity .4s ease, transform .4s ease;
 }
-/* Se achica a la esquina con el primer clic -ver iniciarDesdeEspera()
-   en login.js. El cursor final (dentro del propio SVG) no viaja con
-   ella, simplemente desaparece: ya cumplió su función de "toca para
-   empezar". */
+/* Con el primer clic -ver iniciarDesdeEspera() en login.js- la marca
+   completa se desvanece (ya no se achica a la esquina: ese lugar
+   ahora lo ocupa el isotipo, ver .kivor-isotipo mas abajo). El cursor
+   final (dentro del propio SVG) se oculta de inmediato, sin esperar
+   la transicion, para que no quede parpadeando mientras se desvanece. */
 .kivor-marca.achicado {
-    top: 18px;
-    left: 18px;
-    transform: translate(0, 0) scale(0.22);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    pointer-events: none;
 }
 .kivor-marca.achicado #kivorWordCursor {
     display: none;
+}
+
+/* Isotipo (la "K invertida" sola, ver KIVOR_Manual_Identidad_Visual):
+   reemplaza a la marca completa en la esquina superior izquierda.
+   Usa el fondo de .kivor-screen (no uno propio, a diferencia del
+   isotipo-CRT del manual): es solo marco + icono, sin encendido ni
+   scanlines propias, porque ya esta dentro del CRT grande del login. */
+.kivor-isotipo {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    width: 64px;
+    aspect-ratio: 4 / 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 5px solid #a8ff9e;
+    border-radius: 14px;
+    box-shadow: 0 0 12px #a8ff9e;
+
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+    transition: opacity .4s ease, transform .4s ease;
+}
+.kivor-isotipo.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+.kivor-isotipo svg {
+    width: 72%;
+    height: auto;
+    overflow: visible;
+}
+/* Sin cursor: el manual de marca es explicito, el isotipo nunca lo
+   lleva (es un recurso exclusivo del logo completo). */
+.kivor-isotipo-mark {
+    fill: #a8ff9e;
+    filter: drop-shadow(0 0 8px rgba(168, 255, 158, 0.53));
 }
 
 /* línea tipo terminal */
