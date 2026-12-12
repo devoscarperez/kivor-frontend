@@ -299,6 +299,7 @@
     position:relative;
     margin:12px 68px 12px 60px;
     perspective:1200px;
+    transition:margin .2s ease;
 }
 /* El alto NO se anima -solo el giro. Animar ambos a distinta
    duración (como se hizo al principio) deja una ventana donde el
@@ -318,6 +319,21 @@
 }
 .ticket .ticket-flip.girado{
     transform:rotateY(180deg);
+}
+/* Al mostrar el dorso (listado de atenciones), el ticket completo se
+   dedica a eso -mismo criterio que .ticket-ingreso ya usa para el
+   formulario de agregar (ver más abajo), pero ahora también para el
+   listado: se pidió explícitamente que todo el ticket, incluido el
+   espacio de los talones de status y número, quede disponible. La
+   clase se agrega en paralelo a .ticket-flip.girado (ver ticketm.js,
+   alternarGiroTicket y el cierre por click afuera). */
+.ticket.girado .ticket-flip-stage{
+    margin:12px 16px;
+}
+.ticket.girado .stub,
+.ticket.girado .stub-status{
+    opacity:0;
+    pointer-events:none;
 }
 .ticket .cara{
     backface-visibility:hidden;
@@ -790,6 +806,7 @@
     padding:4px 0;
     touch-action:none;
     z-index:1;
+    transition:opacity .2s ease;
 }
 .ticket .number{
     writing-mode:vertical-rl;
@@ -813,7 +830,7 @@
     justify-content:center;
     padding:4px 0;
     touch-action:none;
-    transition:transform .2s ease, box-shadow .2s ease;
+    transition:transform .2s ease, box-shadow .2s ease, opacity .2s ease;
 }
 /* El cajón abierto: se despega del cuerpo del ticket y gana sombra
    propia -ahí, y solo ahí, el arrastre cambia el status de verdad. */

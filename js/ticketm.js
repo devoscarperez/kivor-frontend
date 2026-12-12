@@ -1134,15 +1134,22 @@ function inicializarCierreAfueraGiro() {
         if (!flip.classList.contains("girado")) return;
 
         flip.classList.remove("girado");
+        flip.closest(".ticket")?.classList.remove("girado");
         ajustarAltoGiro();
     });
 }
 
+// La clase "girado" se refleja también en .ticket (no solo en
+// .ticket-flip) para que el CSS pueda esconder los talones de
+// status/número y liberar su espacio mientras se ve el dorso -mismo
+// criterio que .ticket-ingreso ya aplicaba solo al formulario de
+// agregar (ver ticketm.css).
 function alternarGiroTicket() {
     const flip = document.getElementById("ticketFlip");
     if (!flip) return;
 
-    flip.classList.toggle("girado");
+    const girado = flip.classList.toggle("girado");
+    flip.closest(".ticket")?.classList.toggle("girado", girado);
     ajustarAltoGiro();
 }
 
