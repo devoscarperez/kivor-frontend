@@ -59,7 +59,7 @@ input.addEventListener('keydown', (e) => {
             text.textContent = "";
 
             stage = "password";
-            changePrompt("password ");
+            changePrompt("password: ");
             input.focus();
 
         } else if (stage === "password") {
@@ -100,7 +100,7 @@ function iniciarDesdeEspera() {
     document.getElementById("kivorIsotipo").classList.add("visible");
 
     stage = "login";
-    changePrompt("login ");
+    changePrompt("login: ");
     loginEl.style.display = "flex";
     input.focus();
 }
@@ -260,7 +260,7 @@ function resetToLogin(message) {
 
     setTimeout(() => {
         stage = "login";
-        changePrompt("login ");
+        changePrompt("login: ");
 
         input.value = "";
         text.textContent = "";
