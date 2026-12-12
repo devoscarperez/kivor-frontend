@@ -728,11 +728,22 @@ CAmbio 1
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-1);
     transition: top .6s ease, left .6s ease, transform .6s ease;
 }
+/* El cursor de espera vive arriba de la I (columna 12 de 44 del
+   bootText, ver login.js), no centrado bajo todo el bloque: por eso
+   se sale del centrado automático del flex (align-self:flex-start +
+   margin-left calculado en ch, ver más abajo) en vez de depender de
+   align-items:center de .kivor-marca. */
+#kivorMarcaCursor {
+    align-self: flex-start;
+    margin-left: calc(12.5ch - 5px);
+    font-family: "Courier New", monospace;
+    font-size: clamp(0.55rem, 1.8vw, 0.95rem);
+}
 /* Se achica a la esquina con el primer clic -ver iniciarDesdeEspera()
-   en login.js. El cursor de espera (bajo la V) no viaja con ella,
+   en login.js. El cursor de espera (sobre la I) no viaja con ella,
    simplemente desaparece: ya cumplió su función de "toca para
    empezar". */
 .kivor-marca.achicado {

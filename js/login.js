@@ -217,11 +217,11 @@ document.addEventListener("click", (e) => {
 // eliminarlas del todo, no solo ocultarlas más adelante).
 const bootText = `
 
-K     K   IIIIII   V       V   OOOO    RRRRR
+K     K     I      V       V   OOOO    RRRRR
 K    K      I       V     V   O    O   R    R
 KKKK        I        V   V    O    O   RRRRR
 K    K      I         V V     O    O   R   R
-K     K   IIIIII       V       OOOO    R    R
+K     K     I          V       OOOO    R    R
 
 `;
 
