@@ -239,7 +239,16 @@ async function aplicarDescuento(ticketId, ticketProfessionalId, ticketProfession
 }
 
 async function finalizarAtencion(item) {
-    if (!confirm(`¿Finalizar la atención de ${item.customer_full_name || item.customer_nickname}? No podrás agregar más servicios después de esto.`)) return;
+    const nombre = item.customer_full_name || item.customer_nickname;
+
+    // Completar sin ningun servicio registrado suele ser un error (se
+    // olvido agregar el servicio antes de finalizar) -se pregunta aparte,
+    // con un mensaje que deje claro que no hay nada cargado todavia.
+    const pregunta = item.products.length
+        ? `¿Finalizar la atención de ${nombre}? No podrás agregar más servicios después de esto.`
+        : `${nombre} no tiene ningún servicio registrado. ¿Finalizar igual la atención sin servicios?`;
+
+    if (!confirm(pregunta)) return;
 
     try {
         const response = await fetch(
