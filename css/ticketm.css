@@ -668,21 +668,18 @@
     margin:10px 0 2px;
     flex-shrink:0;
 }
-/* 98px = 4 filas de 20px (line-height fijo en .ficha-atencion) + 3
-   gaps de 6px. Antes era 112px a ojo, asumiendo ~23.5px por fila sin
-   fijar line-height -funcionaba en el dispositivo donde se probo,
-   pero en otro con distinta fuente real (--ticket-font cae a Georgia
-   o Times New Roman segun lo que tenga instalado) cada fila rendia
-   mas baja y entraba una 5ta fila completa (reportado con captura
-   real, Errores/Pantalla rota.jpeg). Al fijar line-height en vez de
-   dejarlo a la fuente, el calculo de "4 filas" queda garantizado sin
-   importar el dispositivo. Sigue scrolleando a partir de la 5ta. */
+/* 72px = 3 filas de 20px (line-height fijo en .ficha-atencion) + 2
+   gaps de 6px. El calculo con line-height fijo (en vez de depender de
+   la fuente real del dispositivo) ya daba el numero de filas exacto
+   -se bajo de 4 a 3 porque 4 se veia sobrecargado en el dispositivo
+   real (reportado con captura, Errores/Pantalla rota.jpeg). Sigue
+   scrolleando a partir de la 4ta. */
 .ticket .atenciones-lista{
     flex-shrink:0;
     display:flex;
     flex-direction:column;
     gap:6px;
-    max-height:98px;
+    max-height:72px;
     overflow-y:auto;
     /* none, no pan-y: el scroll táctil nativo nunca se enganchaba acá
        (el 100% del arrastre se lo llevaba el scroll de la página en
