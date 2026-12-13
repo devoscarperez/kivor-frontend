@@ -227,6 +227,14 @@
     max-width:560px;
     border-radius:10px;
     color:var(--text);
+    /* Casi todo el ticket funciona a base de tap/doble-tap/arrastre
+       (nombre, talon de estado, abono, contador de atenciones) -sin
+       esto, un doble tap desfasado lo interpreta el navegador como
+       "selecciona esta palabra" y aparece la barra nativa con
+       "Buscar en Google", en vez de disparar nuestro gesto. */
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
     background:
         /* Manchas de envejecido ("foxing") -unas pocas machas tenues
            e irregulares, no un patrón parejo, para que se sienta como
