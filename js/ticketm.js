@@ -280,8 +280,10 @@ function aplanarAtenciones(profesionales) {
                 tpcId: c.ticket_professional_customer_id,
                 clienta: c.customer_full_name || c.customer_nickname || "Sin clienta",
                 profesional: nombreProfesional,
+                estado: c.ticket_professional_customer_status,
                 fecha: c.ticket_professional_customer_booking_date,
-                fechaFin: c.ticket_professional_customer_booking_end_date
+                fechaFin: c.ticket_professional_customer_booking_end_date,
+                cambiadoEl: c.ticket_professional_customer_changed_at
             });
         });
     });
@@ -1221,12 +1223,24 @@ function renderDorso() {
     }
 
     lista.innerHTML = atencionesActuales.map(a => {
-        const huboCambio = a.fechaFin && a.fecha
+        // La fecha a mostrar depende del estado: Completed/Canceled ya
+        // no reflejan nada util en booking_date (eso es lo agendado,
+        // no lo que realmente paso), changed_at es el momento real de
+        // esa transicion (ver complete_ticket_professional_customer y
+        // el cascade de cancelacion en set_ticket_status). Assigned
+        // sigue usando booking_date/booking_end_date porque todavia no
+        // paso nada que cambiar.
+        const esCerrada = a.estado === "Completed" || a.estado === "Canceled";
+        const huboCambio = !esCerrada && a.fechaFin && a.fecha
             && new Date(a.fechaFin).getTime() !== new Date(a.fecha).getTime();
-        const textoFecha = huboCambio
-            ? `${formatearFechaM(a.fecha)} → ${formatearFechaM(a.fechaFin)}`
-            : formatearFechaM(a.fecha);
+        const textoFecha = esCerrada
+            ? formatearFechaM(a.cambiadoEl)
+            : (huboCambio
+                ? `${formatearFechaM(a.fecha)} → ${formatearFechaM(a.fechaFin)}`
+                : formatearFechaM(a.fecha));
         const fechaEditor = a.fechaFin || a.fecha;
+        const grupoEstado = STATUS_GRUPO_M[a.estado] || "neutral";
+        const textoEstado = STATUS_ES[a.estado] || a.estado;
 
         return `
             <div class="dorso-fila">
@@ -1234,6 +1248,7 @@ function renderDorso() {
                     <span class="dorso-fila-clienta">${escapeHtmlM(a.clienta)}</span>
                     <span class="dorso-fila-sep">–</span>
                     <span class="dorso-fila-profesional">${escapeHtmlM(a.profesional)}</span>
+                    <span class="dorso-fila-estado grupo-${grupoEstado}">${escapeHtmlM(textoEstado)}</span>
                     <span class="dorso-fila-fecha">${textoFecha}</span>
                 </div>
                 <button type="button" class="dorso-fila-eliminar" data-eliminar-atencion="${a.tpcId}" aria-label="Eliminar atención">×</button>

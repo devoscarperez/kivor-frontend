@@ -382,6 +382,19 @@
 }
 .ticket .dorso-fila-clienta{font-weight:700}
 .ticket .dorso-fila-sep{color:var(--text-soft)}
+/* Mismo criterio de color por grupo que .stub-status (ver mas abajo),
+   aplicado ahora al estado de cada atencion individual -no es un
+   lenguaje visual nuevo, es el mismo ya establecido. */
+.ticket .dorso-fila-estado{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+}
+.ticket .dorso-fila-estado.grupo-error{color:var(--color-error)}
+.ticket .dorso-fila-estado.grupo-warning{color:var(--color-warning)}
+.ticket .dorso-fila-estado.grupo-info{color:var(--color-info)}
+.ticket .dorso-fila-estado.grupo-neutral{color:var(--text-soft)}
 .ticket .dorso-fila-fecha{
     flex:0 0 100%;
     font-size:12px;
