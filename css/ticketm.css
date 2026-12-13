@@ -299,7 +299,6 @@
     position:relative;
     margin:12px 68px 12px 60px;
     perspective:1200px;
-    transition:margin .2s ease;
 }
 /* El alto NO se anima -solo el giro. Animar ambos a distinta
    duración (como se hizo al principio) deja una ventana donde el
