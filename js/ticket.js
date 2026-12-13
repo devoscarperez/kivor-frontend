@@ -3,14 +3,18 @@ const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "vier
 
 // Valores reales permitidos por el constraint chk_ticket_status en BD.
 // Started/Completed/Approved/Finished quedan con el color neutro de
-// respaldo (ver grupoStatus) hasta definir su semántica/color.
+// respaldo (ver grupoStatus) hasta definir su semántica/color. Canceled
+// reusa el grupo "error" -mismo color de atención que Inactive, no por
+// significar lo mismo, sino porque es el único acento fuerte disponible
+// hoy para un estado que requiere destacarse.
 const STATUS_GRUPO = {
     "Inactive": "error",
     "Assigned": "warning",
     "Started": "info",
+    "Canceled": "error",
 };
 
-const TODOS_LOS_STATUS = ["Inactive", "Assigned", "Started", "Completed", "Approved", "Finished"];
+const TODOS_LOS_STATUS = ["Inactive", "Assigned", "Started", "Completed", "Approved", "Finished", "Canceled"];
 
 let ordenActual = "desc";
 let campoFechaActual = "created";

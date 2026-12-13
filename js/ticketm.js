@@ -5,11 +5,13 @@ const DIAS_SEMANA_M = ["domingo", "lunes", "martes", "miércoles", "jueves", "vi
 
 // Mismo agrupamiento de color que ya usa ticket.js (grupoStatus). Started/
 // Completed/Approved/Finished quedan en "neutral" hasta que se defina su
-// semántica/color en el resto de la app — no se inventa aquí.
+// semántica/color en el resto de la app — no se inventa aquí. Canceled
+// reusa "error", mismo criterio que ticket.js.
 const STATUS_GRUPO_M = {
     "Inactive": "error",
     "Assigned": "warning",
     "Started": "info",
+    "Canceled": "error",
 };
 
 const STATUS_ES = {
@@ -19,6 +21,7 @@ const STATUS_ES = {
     "Completed": "Completado",
     "Approved": "Aprobado",
     "Finished": "Finalizado",
+    "Canceled": "Cancelado",
 };
 
 let ticketsDelDia = [];
@@ -167,11 +170,14 @@ function numeroTicketPadded(ticketId) {
 }
 
 // Orden en que se cicla el status al arrastrar verticalmente el
-// talón izquierdo. Mismo orden que ya usan los filtros (TODOS_LOS_STATUS
-// en ticket.js). El cambio es solo visual por ahora -no se guarda en
-// la base de datos todavía, eso vendrá cuando construyamos el secreto
-// de status con escritura real.
-const ORDEN_STATUS = ["Inactive", "Assigned", "Started", "Completed", "Approved", "Finished"];
+// talón izquierdo (abrir el cajón con doble tap, arrastrar, tap de
+// nuevo para cerrar). Mismo orden que ya usan los filtros
+// (TODOS_LOS_STATUS en ticket.js). El cierre del cajón sí persiste de
+// verdad contra el backend (ver cerrarCajonStatus -> guardarStatusM),
+// no es solo visual. Canceled queda al final: se llega arrastrando
+// hasta el fondo, mismo mecanismo que cualquier otro estado, sin botón
+// aparte.
+const ORDEN_STATUS = ["Inactive", "Assigned", "Started", "Completed", "Approved", "Finished", "Canceled"];
 
 function construirTicketHTML(t, contador) {
     const nombreClienta = escapeHtmlM(t.customer_full_name || t.customer_nickname || "Sin asignar");
