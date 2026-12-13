@@ -1087,9 +1087,10 @@ async function seleccionarClienta(customerId, nombre) {
 }
 
 // El secreto de las atenciones: doble-tap en el contador gira el
-// ticket 180° -el status y el número quedan fijos (viven afuera de
-// .ticket-flip) como ancla visual; el resto pasa a ser 100% espacio
-// de atenciones en el dorso.
+// ticket 180° -el status y el número viven afuera de .ticket-flip,
+// pero ya no quedan fijos como ancla visual: se ocultan (ver
+// .ticket.girado .stub/.stub-status en ticketm.css) para que el
+// dorso use el 100% del espacio del ticket.
 let ultimoTapAtenciones = 0;
 
 function inicializarGiroAtenciones() {

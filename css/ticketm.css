@@ -334,8 +334,16 @@
     opacity:0;
     pointer-events:none;
 }
+/* will-change:transform fuerza a cada cara a su propia capa de
+   composicion grafica -mitigacion para un artefacto visto en
+   dispositivo real (Errores/Pantalla rota.jpeg): un resto del borde
+   de .cara-dorso "sangraba" por debajo del ticket al volver al frente,
+   combinacion conocida de backface-visibility:hidden + overflow-y:auto
+   + transformacion 3D en algunos navegadores Android. No hay garantia
+   de que resuelva del todo sin probarlo en el dispositivo real. */
 .ticket .cara{
     backface-visibility:hidden;
+    will-change:transform;
 }
 .ticket .cara-frente{
     position:relative;
