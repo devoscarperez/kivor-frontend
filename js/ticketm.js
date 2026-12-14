@@ -12,6 +12,7 @@ const STATUS_GRUPO_M = {
     "Assigned": "warning",
     "Started": "info",
     "Canceled": "error",
+    "Unserved": "error",
 };
 
 const STATUS_ES = {
@@ -22,6 +23,7 @@ const STATUS_ES = {
     "Approved": "Aprobado",
     "Finished": "Finalizado",
     "Canceled": "Cancelado",
+    "Unserved": "Sin servicio",
 };
 
 let ticketsDelDia = [];

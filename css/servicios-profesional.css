@@ -135,6 +135,10 @@ Tarjeta de clienta + hora + ticket
     background: var(--color-success);
 }
 
+.status-sp-chip.status-sp-Unserved {
+    background: var(--color-error);
+}
+
 .btn-finalizar-atencion {
     width: auto;
     padding: 5px 12px;
