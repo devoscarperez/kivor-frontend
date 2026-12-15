@@ -1299,21 +1299,27 @@ function inicializarDorsoLista() {
     });
 }
 
+// Este editor deja elegir una fecha completa, no solo la hora -por
+// eso llama a /booking-date (reagendamiento real), no a
+// /booking-end-date (que es para corregir la hora dentro del mismo
+// turno y deja booking_date intacto, ver set_ticket_professional_
+// customer_booking_end_date). Antes llamaba al endpoint equivocado:
+// la fecha nunca se grababa, solo la hora.
 async function guardarHoraAtencion(tpcId, tpId) {
     const actual = ticketsDelDia[indiceActual];
     const fecha = document.getElementById(`dorsoEditorFecha${tpcId}`).value;
     const hora = document.getElementById(`dorsoEditorHora${tpcId}`).value;
     if (!actual || !fecha || !hora) return;
 
-    const bookingEndDate = `${fecha}T${hora}:00`;
+    const bookingDate = `${fecha}T${hora}:00`;
 
     try {
         const response = await fetch(
-            `${API_BASE}/ticket/${actual.ticket_id}/professionals/${tpId}/customers/${tpcId}/booking-end-date`,
+            `${API_BASE}/ticket/${actual.ticket_id}/professionals/${tpId}/customers/${tpcId}/booking-date`,
             {
                 method: "PATCH",
                 headers: { ...authHeadersM(), "Content-Type": "application/json" },
-                body: JSON.stringify({ booking_end_date: bookingEndDate })
+                body: JSON.stringify({ booking_date: bookingDate })
             }
         );
 
