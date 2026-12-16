@@ -409,7 +409,6 @@ function aplicarContenidoNivel(hijos, { permitirVolver }) {
         const caraEl = cubo.querySelector("." + clase);
         const label = caraEl.querySelector(".cara-label");
         caraEl.classList.remove("cara-vacia", "cara-volver");
-        label.classList.remove("cara-label-logo");
 
         if (i < nivelHijosActuales.length) {
             caraEl.dataset.nodoIndice = String(i);

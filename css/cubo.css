@@ -159,12 +159,6 @@
     padding:0 16px;
     text-wrap:balance;
 }
-.cara-label-logo{
-    color:var(--color-primary);
-    font-size:17px;
-    letter-spacing:.12em;
-    opacity:.55;
-}
 
 /* Lado sobrante sin contenido (cuando un nivel tiene menos de 4
    hijos y tampoco queda para "Volver") -se ve apagada, sin invitar
@@ -179,14 +173,18 @@
 /* Isotipo CRT, variante "Básica en color" del Manual de Identidad
    Visual: sin halo, sin fondo radial, sin scanlines, sin animación
    de encendido -se pidió explícitamente así para no sumar otra
-   animación corriendo en paralelo a la física propia del cubo.
-   Oculto salvo cuando la cara queda vacía. El marco CRT es
-   obligatorio por manual cuando se usa el símbolo sin la palabra
-   KIVOR -nunca se muestra el triángulo suelto. */
+   animación corriendo en paralelo a la física propia del cubo. Regla
+   general: toda cara sin opción real de menú lo muestra -las
+   laterales vacías (.cara-vacia, ver más arriba) y el techo/piso
+   (.cara-isotipo-fija, nunca tienen opción porque no están en
+   ORDEN_CARAS). El marco CRT es obligatorio por manual cuando se usa
+   el símbolo sin la palabra KIVOR -nunca se muestra el triángulo
+   suelto. */
 .cara-isotipo{
     display:none;
 }
-.cara-vacia .cara-isotipo{
+.cara-vacia .cara-isotipo,
+.cara-isotipo-fija{
     display:grid;
     place-items:center;
     width:100%;
