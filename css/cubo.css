@@ -169,10 +169,49 @@
 /* Lado sobrante sin contenido (cuando un nivel tiene menos de 4
    hijos y tampoco queda para "Volver") -se ve apagada, sin invitar
    al tap, aunque tocarla técnicamente no hace nada (manejarTap la
-   ignora explícitamente). */
+   ignora explícitamente). En vez de quedar en blanco, muestra el
+   isotipo de marca (ver .cara-isotipo más abajo). */
 .cara-vacia{
     border-color:rgba(255,255,255,.08);
     background:linear-gradient(145deg, #191c22, #121419);
+}
+
+/* Isotipo CRT, variante "Básica en color" del Manual de Identidad
+   Visual: sin halo, sin fondo radial, sin scanlines, sin animación
+   de encendido -se pidió explícitamente así para no sumar otra
+   animación corriendo en paralelo a la física propia del cubo.
+   Oculto salvo cuando la cara queda vacía. El marco CRT es
+   obligatorio por manual cuando se usa el símbolo sin la palabra
+   KIVOR -nunca se muestra el triángulo suelto. */
+.cara-isotipo{
+    display:none;
+}
+.cara-vacia .cara-isotipo{
+    display:grid;
+    place-items:center;
+    width:100%;
+    height:100%;
+}
+.isotipo-crt{
+    width:150px;
+    aspect-ratio:4/3;
+    border-radius:14px;
+    border:5px solid #a8ff9e;
+    box-sizing:border-box;
+}
+.isotipo-crt-pantalla{
+    width:100%;
+    height:100%;
+    border-radius:9px;
+    overflow:hidden;
+    background:#000;
+    display:grid;
+    place-items:center;
+}
+.isotipo-crt-pantalla svg{
+    width:72%;
+    height:auto;
+    fill:#a8ff9e;
 }
 
 /* La cara "Volver" que aparece cuando sobra un lado -mismo camino

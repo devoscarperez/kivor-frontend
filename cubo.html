@@ -21,11 +21,53 @@
             <!-- Las 4 caras laterales se llenan por JS
                  (aplicarContenidoNivel), empezando por MENU_RAIZ -el
                  contenido cambia según el nivel en que esté el cubo,
-                 así que acá no hace falta texto de partida. -->
-            <div class="cara cara-frente"><span class="cara-label"></span></div>
-            <div class="cara cara-derecha"><span class="cara-label"></span></div>
-            <div class="cara cara-atras"><span class="cara-label"></span></div>
-            <div class="cara cara-izquierda"><span class="cara-label"></span></div>
+                 así que acá no hace falta texto de partida. El
+                 isotipo CRT (oculto salvo en .cara-vacia, ver
+                 cubo.css) es el mismo markup en las 4 -variante
+                 "Básica en color" del Manual de Identidad Visual:
+                 sin halo, sin degradado, sin scanlines, sin
+                 animación. Path y viewBox literales del HTML maestro
+                 del isotipo (KIVOR_CRT_Borde_Fosforo), no redibujados. -->
+            <div class="cara cara-frente">
+                <span class="cara-label"></span>
+                <div class="cara-isotipo">
+                    <div class="isotipo-crt">
+                        <div class="isotipo-crt-pantalla">
+                            <svg viewBox="20 20 131 98" role="img" aria-label="KIVOR"><path d="M20 20H64L110 60V78L64 118H20L72 69Z M116 20H151V118H139L116 95Z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cara cara-derecha">
+                <span class="cara-label"></span>
+                <div class="cara-isotipo">
+                    <div class="isotipo-crt">
+                        <div class="isotipo-crt-pantalla">
+                            <svg viewBox="20 20 131 98" role="img" aria-label="KIVOR"><path d="M20 20H64L110 60V78L64 118H20L72 69Z M116 20H151V118H139L116 95Z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cara cara-atras">
+                <span class="cara-label"></span>
+                <div class="cara-isotipo">
+                    <div class="isotipo-crt">
+                        <div class="isotipo-crt-pantalla">
+                            <svg viewBox="20 20 131 98" role="img" aria-label="KIVOR"><path d="M20 20H64L110 60V78L64 118H20L72 69Z M116 20H151V118H139L116 95Z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cara cara-izquierda">
+                <span class="cara-label"></span>
+                <div class="cara-isotipo">
+                    <div class="isotipo-crt">
+                        <div class="isotipo-crt-pantalla">
+                            <svg viewBox="20 20 131 98" role="img" aria-label="KIVOR"><path d="M20 20H64L110 60V78L64 118H20L72 69Z M116 20H151V118H139L116 95Z"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="cara cara-arriba">
                 <span class="cara-label cara-label-logo">KIVOR</span>
             </div>
