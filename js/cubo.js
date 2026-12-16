@@ -50,60 +50,13 @@ const VELOCIDAD_MINIMA = 0.02; // grados/ms -debajo de esto, se corta la inercia
 const TAP_DISTANCIA_MAX = 10; // px -por debajo de esto, es un tap, no un arrastre
 const TAP_DURACION_MAX = 350; // ms
 
-// Árbol real del menú (ver la reorganización hecha en core.menu).
-// "configuracion" tiene 5 hijos propios, uno más de los 4 que caben
-// en el cubo -por ahora se agrupan 2 bajo "+1 más" (temporal, a la
-// espera de una reagrupación real del contenido). Un nodo con
-// exactamente 1 hijo (Clientes, Reportes, Mantenedores) se salta
-// solo al tocarlo -ver resolverDestino: no tiene sentido mostrar un
-// cubo con un solo lado útil.
-// "ruta" viene literal de menu_path en core.menu (se pidió la
-// consulta real, no son rutas inventadas) -solo las hojas la tienen,
-// los grupos no apuntan a ninguna página propia.
-const MENU_RAIZ = [
-    {
-        id: "tickets", nombre: "Tickets", hijos: [
-            { id: "tickets_magico", nombre: "Tickets Mágico", ruta: "ticketm.html" },
-            { id: "cierre_ticket", nombre: "Cierre Ticket", ruta: "cierre-tickets.html" },
-            { id: "ticket_fome", nombre: "Ticket Fome", ruta: "ticket.html" },
-        ],
-    },
-    {
-        id: "negocio", nombre: "Negocio", hijos: [
-            { id: "clientes", nombre: "Clientes", hijos: [
-                { id: "solicitar_datos_cliente", nombre: "Solicitar datos cliente", ruta: "customer-express-generate.html" },
-            ]},
-            { id: "ventas", nombre: "Ventas", hijos: [
-                { id: "carga_ventas", nombre: "Carga de Ventas", ruta: "ventas-lyl-carga.html" },
-                { id: "analisis_ventas_kpis", nombre: "Análisis de Ventas y KPIs", ruta: "ventas-lyl-analisis.html" },
-                { id: "analisis_ventas", nombre: "Análisis de Ventas", ruta: "ventas-lyl-reporte.html" },
-                { id: "analisis_kpis", nombre: "Análisis de KPIs", ruta: "ventas-lyl-kpis.html" },
-            ]},
-            { id: "reportes", nombre: "Reportes", hijos: [
-                { id: "ganancias_mensuales", nombre: "Ganancias Mensuales", ruta: "ganancias-mensuales.html" },
-            ]},
-        ],
-    },
-    {
-        id: "configuracion", nombre: "Configuración", hijos: [
-            { id: "servicios", nombre: "Servicios", ruta: "servicios-profesional.html" },
-            { id: "codigo_barra", nombre: "Código de Barra", ruta: "lector-codigo-barra.html" },
-            { id: "carga_precios", nombre: "Carga de Precios", ruta: "precios-servicios-carga.html" },
-            { id: "mas", nombre: "+1 más", hijos: [
-                { id: "mantenedores", nombre: "Mantenedores", hijos: [
-                    { id: "mantenedor_precios", nombre: "Mantenedor de Precios", ruta: "mantenedor-precios.html" },
-                ]},
-                { id: "bandeja_whatsapp", nombre: "Bandeja WhatsApp", ruta: "bandeja-whatsapp.html" },
-            ]},
-        ],
-    },
-    { id: "juego", nombre: "Juego", esJuego: true },
-];
-
-// Los 4 nodos de MENU_RAIZ ya llenan el cubo exacto (3 grupos + el
-// juego) -nunca sobra ni falta un lado en la raíz, por eso no
-// necesita la lógica de "Volver"/cara vacía que sí usan los niveles
-// más profundos (ver aplicarContenidoNivel).
+// Árbol real del menú, cargado desde GET /menu (core.menu), no
+// hardcodeado -ver cargarMenuYArrancar() y construirArbolMenu() más
+// abajo. "ruta" viene literal de menu_path -solo las hojas la tienen,
+// los grupos no apuntan a ninguna página propia. Un nodo con
+// exactamente 1 hijo (ej. Clientes, Reportes, Mantenedores hoy) se
+// salta solo al tocarlo -ver resolverDestino: no tiene sentido
+// mostrar un cubo con un solo lado útil.
 const ORDEN_CARAS = ["cara-frente", "cara-derecha", "cara-atras", "cara-izquierda"];
 
 function normalizar(v) {
@@ -401,11 +354,6 @@ function manejarTap() {
     const nodo = nivelHijosActuales[Number(caraFrente.dataset.nodoIndice)];
     if (!nodo) return;
 
-    if (nodo.esJuego) {
-        navegarA("juego-estres.html");
-        return;
-    }
-
     const destino = resolverDestino(nodo);
     if (destino.tipo === "hoja") {
         // Opción final -ruta real (menu_path de core.menu), navega
@@ -444,11 +392,17 @@ function resolverDestino(nodo) {
 // Pinta hasta 4 nodos reales en las caras laterales. Si sobra algún
 // lado (menos de 4 hijos): el primer lado sobrante se vuelve la cara
 // "Volver" -un camino físico más, además del botón de arriba-, el
-// resto (como mucho queda 1 más, dado que los nodos de 1 solo hijo ya
-// se resolvieron antes de llegar acá) queda en blanco, sin función.
-// La raíz (MENU_RAIZ) nunca entra por acá -siempre tiene exactamente
-// 4 nodos (3 grupos + el juego), nunca sobra ni falta un lado.
+// resto queda en blanco, sin función. Si un nivel tiene más de 4
+// hijos reales, los que exceden se recortan en silencio (slice) -con
+// el árbol ahora cargado desde core.menu en vez de hardcodeado, esto
+// ya no está garantizado de antemano como antes, por eso el aviso de
+// abajo: mejor que se note en la consola que una opción real
+// desaparece sin que nadie se entere.
 function aplicarContenidoNivel(hijos, { permitirVolver }) {
+    if (hijos.length > 4) {
+        console.warn(`cubo: un nivel tiene ${hijos.length} opciones, el cubo solo puede mostrar 4 -se recortan las demás:`, hijos.slice(4).map(h => h.nombre));
+    }
+
     nivelHijosActuales = hijos.slice(0, 4);
 
     ORDEN_CARAS.forEach((clase, i) => {
@@ -557,5 +511,71 @@ cubo.addEventListener("pointermove", alMoverArrastre);
 cubo.addEventListener("pointerup", alSoltarArrastre);
 cubo.addEventListener("pointercancel", alSoltarArrastre);
 
-aplicarContenidoNivel(MENU_RAIZ, { permitirVolver: false });
-aplicarTransform();
+let MENU_RAIZ = [];
+
+// Arma el arbol real desde la respuesta plana de GET /menu (mismo
+// shape de fila que ya usa dashboard.js para su propio menu: menu_id,
+// menu_name, menu_path, menu_parent_id, menu_order). Los nodos quedan
+// con la misma forma que antes esperaba el resto de este archivo
+// (nombre, ruta solo si es hoja, hijos solo si tiene contenido real)
+// -asi el resto de la logica de navegacion (resolverDestino,
+// aplicarContenidoNivel, entrarANivel) no necesita saber de donde
+// vino el arbol.
+function construirArbolMenu(filas) {
+    const porId = {};
+    filas.forEach(fila => {
+        porId[fila.menu_id] = { id: fila.menu_id, nombre: fila.menu_name, ruta: fila.menu_path, _hijos: [] };
+    });
+
+    const raiz = [];
+    filas
+        .slice()
+        .sort((a, b) => (a.menu_order - b.menu_order) || (a.menu_id - b.menu_id))
+        .forEach(fila => {
+            const nodo = porId[fila.menu_id];
+            if (fila.menu_parent_id && porId[fila.menu_parent_id]) {
+                porId[fila.menu_parent_id]._hijos.push(nodo);
+            } else if (!fila.menu_parent_id) {
+                raiz.push(nodo);
+            }
+        });
+
+    Object.values(porId).forEach(nodo => {
+        if (nodo._hijos.length) nodo.hijos = nodo._hijos;
+        delete nodo._hijos;
+    });
+
+    return raiz;
+}
+
+async function cargarMenuYArrancar() {
+    const token = sessionStorage.getItem("access_token");
+
+    try {
+        const response = await fetch(`${API_BASE}/menu`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (response.status === 401) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("No se pudo cargar el menú.");
+        }
+
+        const filas = await response.json();
+        MENU_RAIZ = construirArbolMenu(filas);
+
+    } catch (error) {
+        console.error("Error cargando el menú del cubo:", error);
+        mostrarToastCubo("No se pudo cargar el menú. Desliza para actualizar la página.");
+        MENU_RAIZ = [];
+    }
+
+    aplicarContenidoNivel(MENU_RAIZ, { permitirVolver: false });
+    aplicarTransform();
+}
+
+cargarMenuYArrancar();
