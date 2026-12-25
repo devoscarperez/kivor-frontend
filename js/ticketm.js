@@ -128,6 +128,28 @@ function actualizarHuellaFiltros() {
     document.getElementById("btnFiltros").classList.toggle("ticketm-filtro-activo", !filtrosSonPorDefecto());
 }
 
+// Si se llega desde otra pantalla (ej. ticket-chat.html) con un
+// ticket puntual en mente, el filtro de fecha se ajusta para
+// garantizar que ese ticket aparezca en la carga; el salto a su
+// posición ocurre después, una vez cargada la lista (ver el final de
+// este archivo, donde se resuelve cargarTicketsDelDia()).
+function leerTicketObjetivoURL() {
+    const params = new URLSearchParams(window.location.search);
+    const ticketId = params.get("ticket_id");
+    const fecha = params.get("fecha");
+    return ticketId ? { ticketId, fecha } : null;
+}
+
+function aplicarParametrosURLSiCorresponde() {
+    const objetivo = leerTicketObjetivoURL();
+    if (!objetivo || !objetivo.fecha) return;
+
+    filtroDesde = objetivo.fecha;
+    filtroHasta = objetivo.fecha;
+    filtroStatus = [];
+    guardarFiltrosM();
+}
+
 async function cargarTicketsDelDia() {
     if (filtroDesde === null) filtroDesde = hoyISOM();
     if (filtroHasta === null) filtroHasta = hoyISOM();
@@ -1727,6 +1749,7 @@ document.getElementById("btnAplicarFiltrosM").addEventListener("click", aplicarF
 
 actualizarFechaCabeceraM();
 cargarFiltrosGuardadosM();
+aplicarParametrosURLSiCorresponde();
 construirChipsStatus();
 inicializarArrastreNumero();
 inicializarArrastreAtencionesLista();
@@ -1740,6 +1763,19 @@ inicializarGiroAtenciones();
 inicializarCierreAfueraGiro();
 inicializarDorsoLista();
 inicializarDorsoAgregar();
-cargarTicketsDelDia();
+
+// Al llegar con un ticket objetivo (ver aplicarParametrosURLSiCorresponde),
+// se salta a su posición recién cuando la lista ya está cargada -antes
+// de eso ticketsDelDia todavía está vacío.
+cargarTicketsDelDia().then(() => {
+    const objetivo = leerTicketObjetivoURL();
+    if (!objetivo) return;
+
+    const indice = ticketsDelDia.findIndex(t => String(t.ticket_id) === String(objetivo.ticketId));
+    if (indice >= 0 && indice !== indiceActual) {
+        indiceActual = indice;
+        renderActual();
+    }
+});
 
 window.addEventListener("resize", ajustarNumeroTicket);

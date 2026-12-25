@@ -1,0 +1,128 @@
+/* =========================
+   Ticket Chat — listado de atenciones estilo WhatsApp.
+   Una fila por atención (ticket_professional_customer). Tipografía y
+   colores de estado tomados de ticketm.css/ticketm.js -no se inventa
+   un lenguaje visual nuevo.
+========================= */
+
+*{box-sizing:border-box}
+
+.app-chat{
+    min-height:100vh;
+    background:var(--color-background);
+    display:flex;
+    flex-direction:column;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+
+.chat-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:calc(env(safe-area-inset-top) + 12px) 12px 4px;
+}
+.chat-icon-btn{
+    width:var(--touch-target-min);
+    height:var(--touch-target-min);
+    border:none;
+    background:none;
+    color:var(--color-text-primary);
+    font-size:20px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.chat-icon-btn:active{opacity:.6}
+.chat-icon-btn-spacer{width:var(--touch-target-min)}
+.chat-titulo{
+    flex:1;
+    margin:0;
+    text-align:center;
+    font-size:18px;
+    font-weight:600;
+    color:var(--color-text-primary);
+}
+
+.chat-buscador-wrap{
+    padding:8px 12px 10px;
+}
+.chat-buscador-input{
+    width:100%;
+    padding:10px 14px;
+    border:1px solid var(--color-border-default);
+    border-radius:999px;
+    background:var(--color-input-background);
+    color:var(--color-input-text);
+    font-size:16px;
+    outline:none;
+}
+.chat-buscador-input:focus{border-color:var(--color-border-focus)}
+
+.chat-lista{
+    flex:1;
+    overflow-y:auto;
+}
+
+.chat-vacio{
+    font-size:16px;
+    color:var(--color-text-secondary);
+    text-align:center;
+    padding:32px 16px;
+}
+
+.chat-fila{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 16px;
+    border-bottom:1px solid var(--color-border-default);
+}
+.chat-fila:active{background:var(--color-surface)}
+
+.chat-avatar{
+    flex:0 0 auto;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:var(--color-text-secondary);
+}
+.chat-avatar.grupo-error{background:var(--color-error)}
+.chat-avatar.grupo-warning{background:var(--color-warning)}
+.chat-avatar.grupo-info{background:var(--color-info)}
+.chat-avatar.grupo-neutral{background:var(--color-text-secondary)}
+
+.chat-info{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+}
+.chat-linea1{
+    font-size:16px;
+    font-weight:600;
+    color:var(--color-text-primary);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.chat-linea2{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+    font-size:14px;
+    color:var(--color-text-secondary);
+}
+.chat-profesional{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    min-width:0;
+}
+.chat-hora{
+    flex:0 0 auto;
+    white-space:nowrap;
+}
