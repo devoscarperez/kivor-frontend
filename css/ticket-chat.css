@@ -86,12 +86,21 @@
     width:44px;
     height:44px;
     border-radius:50%;
-    background:var(--color-text-secondary);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#FFFFFF;
+    font-size:18px;
+    font-weight:700;
+    line-height:1;
 }
 .chat-avatar.grupo-error{background:var(--color-error)}
 .chat-avatar.grupo-warning{background:var(--color-warning)}
 .chat-avatar.grupo-info{background:var(--color-info)}
-.chat-avatar.grupo-neutral{background:var(--color-text-secondary)}
+/* Gris fijo (no var(--color-text-secondary)): ese token se invierte
+   entre modo claro/oscuro -en modo oscuro queda un gris claro contra
+   el que una letra blanca pierde el contraste. */
+.chat-avatar.grupo-neutral{background:#6B7280}
 
 .chat-info{
     flex:1;

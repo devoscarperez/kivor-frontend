@@ -238,11 +238,13 @@ function filasFiltradasPorTexto(filas, textoLibre) {
 
 function construirFilaHTML(fila) {
     const grupo = STATUS_GRUPO_CHAT[fila.estado] || "neutral";
+    const textoEstado = STATUS_ES_CHAT[fila.estado] || fila.estado || "";
+    const letraEstado = textoEstado.charAt(0).toUpperCase();
     const fechaAtributo = fila.fecha ? fechaLocalISOChat(new Date(fila.fecha)) : "";
 
     return `
         <div class="chat-fila" data-ticket-id="${fila.ticketId}" data-fecha="${fechaAtributo}">
-            <span class="chat-avatar grupo-${grupo}"></span>
+            <span class="chat-avatar grupo-${grupo}" title="${escapeHtmlChat(textoEstado)}">${escapeHtmlChat(letraEstado)}</span>
             <div class="chat-info">
                 <div class="chat-linea1">${escapeHtmlChat(fila.clienta)}</div>
                 <div class="chat-linea2">
