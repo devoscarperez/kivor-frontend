@@ -313,7 +313,8 @@ function aplanarAtenciones(profesionales) {
                 estado: c.ticket_professional_customer_status,
                 fecha: c.ticket_professional_customer_booking_date,
                 fechaFin: c.ticket_professional_customer_booking_end_date,
-                cambiadoEl: c.ticket_professional_customer_changed_at
+                cambiadoEl: c.ticket_professional_customer_changed_at,
+                familia: c.ticket_professional_customer_family
             });
         });
     });
@@ -1219,12 +1220,20 @@ async function cargarFamilias() {
     }
 }
 
+function opcionesFamiliaHTML(seleccionada) {
+    const base = `<option value="">Selecciona una familia...</option>`;
+    const resto = familiasDisponibles.map(f => {
+        const marcada = f === seleccionada ? " selected" : "";
+        return `<option value="${escapeHtmlM(f)}"${marcada}>${escapeHtmlM(f)}</option>`;
+    }).join("");
+    return base + resto;
+}
+
 function poblarSelectFamilias() {
     const select = document.getElementById("dorsoFamiliaSelect");
     if (!select) return;
 
-    select.innerHTML = `<option value="">Selecciona una familia...</option>` +
-        familiasDisponibles.map(f => `<option value="${escapeHtmlM(f)}">${escapeHtmlM(f)}</option>`).join("");
+    select.innerHTML = opcionesFamiliaHTML("");
 }
 
 // El ingreso de atención ocupa el ticket completo (tapa status y
@@ -1314,7 +1323,10 @@ function renderDorso() {
             <div class="dorso-fila-editor" id="dorsoEditor${a.tpcId}" hidden>
                 <input type="date" class="dorso-editor-fecha" id="dorsoEditorFecha${a.tpcId}" value="${fechaEditor ? fechaLocalISOM(new Date(fechaEditor)) : ""}">
                 <input type="time" class="dorso-editor-hora" id="dorsoEditorHora${a.tpcId}" value="${fechaEditor ? horaLocalHHMMM(new Date(fechaEditor)) : ""}">
-                <button type="button" class="dorso-editor-guardar" data-guardar-hora="${a.tpcId}" data-tp-id="${a.tpId}">Guardar hora</button>
+                <select class="dorso-editor-familia" id="dorsoEditorFamilia${a.tpcId}">
+                    ${opcionesFamiliaHTML(a.familia)}
+                </select>
+                <button type="button" class="dorso-editor-guardar" data-guardar-hora="${a.tpcId}" data-tp-id="${a.tpId}">Guardar</button>
             </div>
         `;
     }).join("");
@@ -1360,10 +1372,16 @@ function inicializarDorsoLista() {
 // turno y deja booking_date intacto, ver set_ticket_professional_
 // customer_booking_end_date). Antes llamaba al endpoint equivocado:
 // la fecha nunca se grababa, solo la hora.
+//
+// La familia se guarda aparte (PATCH .../family) solo si se eligió
+// una -así no se bloquea corregir la hora de una atención antigua que
+// todavía no tiene familia asignada (quedaron en NULL a propósito, no
+// son retroactivas).
 async function guardarHoraAtencion(tpcId, tpId) {
     const actual = ticketsDelDia[indiceActual];
     const fecha = document.getElementById(`dorsoEditorFecha${tpcId}`).value;
     const hora = document.getElementById(`dorsoEditorHora${tpcId}`).value;
+    const familia = document.getElementById(`dorsoEditorFamilia${tpcId}`).value;
     if (!actual || !fecha || !hora) return;
 
     const bookingDate = `${fecha}T${hora}:00`;
@@ -1388,12 +1406,33 @@ async function guardarHoraAtencion(tpcId, tpId) {
             throw new Error(resultado?.detail || "No se pudo actualizar la hora.");
         }
 
+        if (familia) {
+            const respFamilia = await fetch(
+                `${API_BASE}/ticket/${actual.ticket_id}/professionals/${tpId}/customers/${tpcId}/family`,
+                {
+                    method: "PATCH",
+                    headers: { ...authHeadersM(), "Content-Type": "application/json" },
+                    body: JSON.stringify({ family: familia })
+                }
+            );
+
+            if (respFamilia.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (!respFamilia.ok) {
+                const resultado = await respFamilia.json().catch(() => null);
+                throw new Error(resultado?.detail || "No se pudo actualizar la familia.");
+            }
+        }
+
         await cargarAtenciones(actual.ticket_id);
-        mostrarToastM("Hora actualizada");
+        mostrarToastM("Atención actualizada");
 
     } catch (error) {
-        console.error("Error actualizando hora:", error);
-        mostrarToastM(error.message || "No se pudo actualizar la hora.", true);
+        console.error("Error actualizando la atención:", error);
+        mostrarToastM(error.message || "No se pudo actualizar la atención.", true);
     }
 }
 
