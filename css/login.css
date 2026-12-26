@@ -346,6 +346,16 @@ Cambio 2
     background: transparent;
 
     box-shadow:
+        /* Bias lighting: un halo rojo-ember que se asoma detras del
+           monitor, como la tira LED que un setup gamer pone detras de
+           la pantalla contra la pared -verde fosforo (CRT) + rojo
+           encendido son complementarios directos en la rueda RYB, la
+           pareja de maximo contraste posible, y el mismo par que ya
+           usaban los gabinetes arcade de los 80 (carcasa roja, tubo
+           verde/ambar adentro). Va spreadeado parejo en todas
+           direcciones (spread 20px) antes del blur grande, para que
+           se lea como luz ambiente, no como una sombra direccional. */
+        0 0 160px 20px rgba(232, 68, 31, 0.35),
         0 60px 140px rgba(0, 0, 0, 0.65),
         0 25px 60px rgba(0, 0, 0, 0.45),
         0 0 80px rgba(0, 0, 0, 0.35);
