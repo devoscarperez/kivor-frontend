@@ -5,6 +5,45 @@ let ticketActual = null;
 let profesionalesActuales = [];
 let toastTimeout = null;
 
+// Mismo agrupamiento y traducción que ya usa ticketm.js -no se
+// inventa un lenguaje visual nuevo, se reutiliza el existente.
+const STATUS_GRUPO_TP = {
+    "Inactive": "error",
+    "Assigned": "warning",
+    "Started": "info",
+    "Canceled": "error",
+    "Unserved": "error",
+};
+
+const STATUS_ES_TP = {
+    "Inactive": "Inactivo",
+    "Assigned": "Asignado",
+    "Started": "Iniciado",
+    "Completed": "Completado",
+    "Approved": "Aprobado",
+    "Finished": "Finalizado",
+    "Canceled": "Cancelado",
+    "Unserved": "Sin servicio",
+};
+
+// Catálogo de familias (lindasylunaticas.product_family) para el
+// selector obligatorio al agregar una clienta a una profesional -se
+// carga una sola vez al iniciar la pantalla.
+let familiasDisponiblesTp = [];
+let pendienteAgregarClienta = null;
+
+async function cargarFamiliasTp() {
+    try {
+        const response = await fetch(`${API_BASE}/ticket/families`, { headers: authHeaders() });
+        if (response.status === 401) { window.location.href = "login.html"; return; }
+        const familias = await response.json();
+        familiasDisponiblesTp = Array.isArray(familias) ? familias : [];
+    } catch (error) {
+        console.error("Error cargando familias:", error);
+        familiasDisponiblesTp = [];
+    }
+}
+
 function authHeaders() {
     const t = sessionStorage.getItem("access_token");
     return { "Authorization": `Bearer ${t}` };
@@ -147,10 +186,14 @@ function renderProfesionales(lista) {
                 ? `${formatearFecha(c.ticket_professional_customer_booking_date)} → ${formatearFecha(c.ticket_professional_customer_booking_end_date)}`
                 : formatearFecha(c.ticket_professional_customer_booking_date);
 
+            const grupoEstado = STATUS_GRUPO_TP[c.ticket_professional_customer_status] || "neutral";
+            const textoEstado = STATUS_ES_TP[c.ticket_professional_customer_status] || c.ticket_professional_customer_status || "";
+
             return `
             <div class="clienta-item">
                 <span class="chip-clienta">
                     ${escapeHtml(c.customer_full_name || c.customer_nickname)}
+                    <span class="tpc-estado grupo-${grupoEstado}">${escapeHtml(textoEstado)}</span>
                     <button data-quitar-clienta="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}" aria-label="Quitar clienta">×</button>
                 </span>
                 <button class="ticket-booking" data-tpc-booking="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
@@ -191,7 +234,7 @@ function renderProfesionales(lista) {
     contenedor.querySelectorAll("[data-agregar-clienta]").forEach(btn => {
         const ticketProfessionalId = Number(btn.dataset.agregarClienta);
         btn.addEventListener("click", () => {
-            abrirSelectorClienta((clienta) => agregarClienta(ticketProfessionalId, clienta));
+            abrirSelectorClienta((clienta) => abrirPopupFamilia(ticketProfessionalId, clienta));
         });
     });
 
@@ -273,7 +316,7 @@ async function quitarProfesional(ticketProfessionalId) {
     }
 }
 
-async function agregarClienta(ticketProfessionalId, clienta) {
+async function agregarClienta(ticketProfessionalId, clienta, family) {
     try {
         const ahora = new Date();
         const bookingDate = `${fechaLocalISO(ahora)}T${horaLocalHHMM(ahora)}:00`;
@@ -281,7 +324,7 @@ async function agregarClienta(ticketProfessionalId, clienta) {
         const response = await fetch(`${API_BASE}/ticket/${TICKET_ID}/professionals/${ticketProfessionalId}/customers`, {
             method: "POST",
             headers: { ...authHeaders(), "Content-Type": "application/json" },
-            body: JSON.stringify({ customer_id: clienta.customer_id, booking_date: bookingDate })
+            body: JSON.stringify({ customer_id: clienta.customer_id, booking_date: bookingDate, family })
         });
 
         if (response.status === 401) {
@@ -309,7 +352,40 @@ async function usarTitular(ticketProfessionalId) {
         return;
     }
 
-    await agregarClienta(ticketProfessionalId, { customer_id: ticketActual.ticket_customer_id });
+    abrirPopupFamilia(ticketProfessionalId, { customer_id: ticketActual.ticket_customer_id });
+}
+
+// La familia (igual que en ticketm.html) se pide en un paso aparte,
+// después de elegir la clienta -así tanto "+ Agregar clienta" como
+// "Usar titular" pasan por el mismo modal antes de confirmar el alta.
+function abrirPopupFamilia(ticketProfessionalId, clienta) {
+    pendienteAgregarClienta = { ticketProfessionalId, clienta };
+
+    const select = document.getElementById("familiaSelector");
+    select.innerHTML = `<option value="">Selecciona una familia...</option>` +
+        familiasDisponiblesTp.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+    select.value = "";
+    document.getElementById("familiaGuardar").disabled = true;
+
+    document.getElementById("familiaModal").classList.add("activa");
+    document.body.style.overflow = "hidden";
+}
+
+function cerrarPopupFamilia() {
+    document.getElementById("familiaModal").classList.remove("activa");
+    document.body.style.overflow = "";
+    pendienteAgregarClienta = null;
+}
+
+async function confirmarFamiliaYAgregar() {
+    if (!pendienteAgregarClienta) return;
+
+    const family = document.getElementById("familiaSelector").value;
+    if (!family) return;
+
+    const { ticketProfessionalId, clienta } = pendienteAgregarClienta;
+    cerrarPopupFamilia();
+    await agregarClienta(ticketProfessionalId, clienta, family);
 }
 
 async function quitarClienta(ticketProfessionalId, ticketProfessionalCustomerId) {
@@ -669,6 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
+    cargarFamiliasTp();
     cargarTicket();
     cargarProfesionales();
 
@@ -676,6 +753,13 @@ document.addEventListener("DOMContentLoaded", () => {
         cargarTicket();
         cargarProfesionales();
     });
+
+    document.getElementById("familiaClose").addEventListener("click", cerrarPopupFamilia);
+    document.getElementById("familiaBackdrop").addEventListener("click", cerrarPopupFamilia);
+    document.getElementById("familiaSelector").addEventListener("change", (e) => {
+        document.getElementById("familiaGuardar").disabled = !e.target.value;
+    });
+    document.getElementById("familiaGuardar").addEventListener("click", confirmarFamiliaYAgregar);
 
     document.getElementById("btnAgregarProfesional").addEventListener("click", () => {
         abrirSelectorProfesionales((profesional) => agregarProfesional(profesional));

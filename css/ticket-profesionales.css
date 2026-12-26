@@ -184,6 +184,18 @@ Bloque de profesional + sus clientas
     color: var(--color-text-primary);
 }
 
+.tpc-estado {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+.tpc-estado.grupo-error { color: var(--color-error); }
+.tpc-estado.grupo-warning { color: var(--color-warning); }
+.tpc-estado.grupo-info { color: var(--color-info); }
+.tpc-estado.grupo-neutral { color: var(--color-text-secondary); }
+
 .chip-clienta button {
     width: 18px;
     height: 18px;
