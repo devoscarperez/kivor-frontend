@@ -341,11 +341,8 @@ async function quitarProfesional(ticketProfessionalId) {
     }
 }
 
-async function agregarClienta(ticketProfessionalId, clienta, family) {
+async function agregarClienta(ticketProfessionalId, clienta, family, bookingDate) {
     try {
-        const ahora = new Date();
-        const bookingDate = `${fechaLocalISO(ahora)}T${horaLocalHHMM(ahora)}:00`;
-
         const response = await fetch(`${API_BASE}/ticket/${TICKET_ID}/professionals/${ticketProfessionalId}/customers`, {
             method: "POST",
             headers: { ...authHeaders(), "Content-Type": "application/json" },
@@ -402,10 +399,45 @@ function abrirPopupFamilia(contexto, familiaActual) {
             return `<option value="${escapeHtml(f)}"${marcada}>${escapeHtml(f)}</option>`;
         }).join("");
     select.value = familiaActual || "";
-    document.getElementById("familiaGuardar").disabled = !familiaActual;
+
+    // La fecha/hora solo se pide al "agregar" (atencion nueva) -antes
+    // agregarClienta() siempre usaba la hora exacta del momento, sin
+    // dejar elegir otra. Dos atenciones seguidas a la misma
+    // profesional+clienta caian en el mismo minuto y chocaban contra
+    // UNIQUE(ticket_professional_id, customer_id, booking_date) -por
+    // eso "no dejaba agregar dos veces", a diferencia de ticketm.html
+    // que si permite elegir una hora distinta cada vez. Al "editar"
+    // no aplica: la fecha de la atencion ya existente se corrige
+    // aparte, con el boton "Cambio de hora".
+    const fechaHoraWrap = document.getElementById("familiaFechaHoraWrap");
+    if (contexto.modo === "agregar") {
+        fechaHoraWrap.hidden = false;
+        const ahora = new Date();
+        document.getElementById("familiaFecha").value = fechaLocalISO(ahora);
+        document.getElementById("familiaHora").value = horaLocalHHMM(ahora);
+    } else {
+        fechaHoraWrap.hidden = true;
+    }
+
+    actualizarBotonFamiliaGuardar();
 
     document.getElementById("familiaModal").classList.add("activa");
     document.body.style.overflow = "hidden";
+}
+
+function actualizarBotonFamiliaGuardar() {
+    const boton = document.getElementById("familiaGuardar");
+    if (!contextoFamiliaModal) { boton.disabled = true; return; }
+
+    const family = document.getElementById("familiaSelector").value;
+
+    if (contextoFamiliaModal.modo === "agregar") {
+        const fecha = document.getElementById("familiaFecha").value;
+        const hora = document.getElementById("familiaHora").value;
+        boton.disabled = !(family && fecha && hora);
+    } else {
+        boton.disabled = !family;
+    }
 }
 
 function cerrarPopupFamilia() {
@@ -421,11 +453,17 @@ async function confirmarFamilia() {
     if (!family) return;
 
     const contexto = contextoFamiliaModal;
-    cerrarPopupFamilia();
 
     if (contexto.modo === "agregar") {
-        await agregarClienta(contexto.ticketProfessionalId, contexto.clienta, family);
+        const fecha = document.getElementById("familiaFecha").value;
+        const hora = document.getElementById("familiaHora").value;
+        if (!fecha || !hora) return;
+
+        const bookingDate = `${fecha}T${hora}:00`;
+        cerrarPopupFamilia();
+        await agregarClienta(contexto.ticketProfessionalId, contexto.clienta, family, bookingDate);
     } else {
+        cerrarPopupFamilia();
         await editarFamilia(contexto.ticketProfessionalId, contexto.ticketProfessionalCustomerId, family);
     }
 }
@@ -828,9 +866,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("familiaClose").addEventListener("click", cerrarPopupFamilia);
     document.getElementById("familiaBackdrop").addEventListener("click", cerrarPopupFamilia);
-    document.getElementById("familiaSelector").addEventListener("change", (e) => {
-        document.getElementById("familiaGuardar").disabled = !e.target.value;
-    });
+    document.getElementById("familiaSelector").addEventListener("change", actualizarBotonFamiliaGuardar);
+    document.getElementById("familiaFecha").addEventListener("input", actualizarBotonFamiliaGuardar);
+    document.getElementById("familiaHora").addEventListener("input", actualizarBotonFamiliaGuardar);
     document.getElementById("familiaGuardar").addEventListener("click", confirmarFamilia);
 
     document.getElementById("btnAgregarProfesional").addEventListener("click", () => {

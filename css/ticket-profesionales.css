@@ -184,6 +184,15 @@ Bloque de profesional + sus clientas
     color: var(--color-text-primary);
 }
 
+/* .booking-sheet-body (ticket.css) ya trae display:flex con la misma
+   especificidad que la regla nativa [hidden]{display:none} -como
+   viene despues en la cascada, le gana al atributo hidden y el
+   contenedor queda visible igual. Se sube la especificidad con el
+   id para que ocultarlo funcione de verdad. */
+#familiaFechaHoraWrap[hidden] {
+    display: none;
+}
+
 .clienta-item-columnas {
     display: flex;
     gap: 20px;
