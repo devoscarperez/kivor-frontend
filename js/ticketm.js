@@ -592,20 +592,29 @@ function irSiguiente() {
 // (el talón), no en toda la tarjeta — así no choca con otros cajones
 // secretos que más adelante usarán arrastre horizontal (status, fichas
 // de atención). Arrastrar hacia arriba avanza, hacia abajo retrocede.
+//
+// Pointer Events (no touchstart/touchend): antes este gesto no tenía
+// ningún equivalente de mouse -en computador era imposible navegar
+// entre tickets. Pointer unifica mouse/touch/lápiz en un solo camino
+// de código, sin duplicar la lógica de arrastre para cada tipo de
+// entrada. Se guarda el pointerId del down para ignorar el up de otro
+// puntero si hay más de uno activo (multi-touch).
 function inicializarArrastreNumero() {
     const slot = document.getElementById("ticketmSlot");
     let inicioY = null;
     let enTalon = false;
+    let pointerId = null;
 
-    slot.addEventListener("touchstart", (e) => {
+    slot.addEventListener("pointerdown", (e) => {
         enTalon = !!e.target.closest(".stub");
-        inicioY = enTalon ? e.touches[0].clientY : null;
-    }, { passive: true });
+        inicioY = enTalon ? e.clientY : null;
+        pointerId = enTalon ? e.pointerId : null;
+    });
 
-    slot.addEventListener("touchend", (e) => {
-        if (!enTalon || inicioY === null) return;
+    slot.addEventListener("pointerup", (e) => {
+        if (!enTalon || inicioY === null || e.pointerId !== pointerId) return;
 
-        const finY = e.changedTouches[0].clientY;
+        const finY = e.clientY;
         const deltaY = finY - inicioY;
 
         if (Math.abs(deltaY) > 40) {
@@ -615,7 +624,8 @@ function inicializarArrastreNumero() {
 
         inicioY = null;
         enTalon = false;
-    }, { passive: true });
+        pointerId = null;
+    });
 }
 
 // El scroll táctil nativo de .atenciones-lista no se engancha en
@@ -662,20 +672,25 @@ let statusAbierto = false;
 let statusOriginal = null;
 let ultimoTapStatus = 0;
 
+// Pointer Events, mismo criterio que inicializarArrastreNumero: antes
+// este cajón (doble-tap + arrastre) solo respondía a touch, sin forma
+// de abrirlo ni ciclarlo con mouse.
 function inicializarArrastreStatus() {
     const slot = document.getElementById("ticketmSlot");
     let inicioY = null;
     let enStub = false;
+    let pointerId = null;
 
-    slot.addEventListener("touchstart", (e) => {
+    slot.addEventListener("pointerdown", (e) => {
         enStub = !!e.target.closest(".stub-status");
-        inicioY = enStub ? e.touches[0].clientY : null;
-    }, { passive: true });
+        inicioY = enStub ? e.clientY : null;
+        pointerId = enStub ? e.pointerId : null;
+    });
 
-    slot.addEventListener("touchend", (e) => {
-        if (!enStub || inicioY === null) return;
+    slot.addEventListener("pointerup", (e) => {
+        if (!enStub || inicioY === null || e.pointerId !== pointerId) return;
 
-        const finY = e.changedTouches[0].clientY;
+        const finY = e.clientY;
         const deltaY = finY - inicioY;
 
         if (Math.abs(deltaY) < UMBRAL_TAP_PX) {
@@ -686,7 +701,8 @@ function inicializarArrastreStatus() {
 
         inicioY = null;
         enStub = false;
-    }, { passive: true });
+        pointerId = null;
+    });
 }
 
 function manejarTapStatus() {
@@ -1124,10 +1140,14 @@ async function seleccionarClienta(customerId, nombre) {
 // dorso use el 100% del espacio del ticket.
 let ultimoTapAtenciones = 0;
 
+// Pointer Events: este era el gesto más crítico sin equivalente de
+// mouse -"entrar a las atenciones" dependía 100% de acertar un
+// doble-tap táctil, imposible en computador (sin eventos touch) y
+// propenso a fallar en celular por la ventana de tiempo ajustada.
 function inicializarGiroAtenciones() {
     const slot = document.getElementById("ticketmSlot");
 
-    slot.addEventListener("touchend", (e) => {
+    slot.addEventListener("pointerup", (e) => {
         if (!e.target.closest(".atenciones-contador")) return;
 
         const ahora = Date.now();
@@ -1137,7 +1157,7 @@ function inicializarGiroAtenciones() {
         } else {
             ultimoTapAtenciones = ahora;
         }
-    }, { passive: true });
+    });
 }
 
 function inicializarCierreAfueraGiro() {
