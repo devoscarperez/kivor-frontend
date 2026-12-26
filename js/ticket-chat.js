@@ -83,6 +83,22 @@ function formatearHoraChat(valor) {
     return fecha.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
+function formatearFechaCortaChat(valor) {
+    if (!valor) return "-";
+    const fecha = new Date(valor);
+    if (isNaN(fecha.getTime())) return "-";
+
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const anio = String(fecha.getFullYear()).slice(-2);
+    return `${dia}.${mes}.${anio}`;
+}
+
+function formatearFechaHoraChat(valor) {
+    if (!valor) return "-";
+    return `${formatearFechaCortaChat(valor)} - ${formatearHoraChat(valor)}`;
+}
+
 // Devuelve la fecha del día de semana nombrado DENTRO de la semana
 // calendario (lunes a domingo) que contiene a hoy -no el próximo día
 // cronológico. Así "miércoles" un jueves da el miércoles de ESTA
@@ -249,7 +265,7 @@ function construirFilaHTML(fila) {
                 <div class="chat-linea1">${escapeHtmlChat(fila.clienta)}</div>
                 <div class="chat-linea2">
                     <span class="chat-profesional">${escapeHtmlChat(fila.profesional)}</span>
-                    <span class="chat-hora">${formatearHoraChat(fila.fecha)}</span>
+                    <span class="chat-hora">${formatearFechaHoraChat(fila.fecha)}</span>
                 </div>
             </div>
         </div>
