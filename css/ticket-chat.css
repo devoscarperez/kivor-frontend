@@ -131,6 +131,13 @@
     white-space:nowrap;
     min-width:0;
 }
+.chat-familia{
+    flex:0 1 auto;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    max-width:35%;
+}
 .chat-hora{
     flex:0 0 auto;
     white-space:nowrap;

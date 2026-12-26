@@ -528,6 +528,15 @@
     text-decoration:underline;
     padding:0;
 }
+.ticket .dorso-select{
+    width:100%;
+    font-size:13px;
+    border:1px solid var(--ink-soft);
+    border-radius:6px;
+    padding:6px;
+    background:transparent;
+    color:var(--text);
+}
 .ticket .dorso-campo-fecha{
     flex-direction:row;
     gap:8px;

@@ -277,6 +277,12 @@ function construirTicketHTML(t, contador) {
                         <div class="dorso-buscador-resultados" id="dorsoProfesionalResultados"></div>
                     </div>
                 </div>
+                <div class="dorso-campo">
+                    <span class="dorso-campo-label">Familia</span>
+                    <select class="dorso-select" id="dorsoFamiliaSelect">
+                        <option value="">Selecciona una familia...</option>
+                    </select>
+                </div>
                 <div class="dorso-campo dorso-campo-fecha">
                     <input type="date" id="dorsoFechaInput">
                     <input type="time" id="dorsoHoraInput">
@@ -1196,6 +1202,31 @@ let dorsoSeleccion = { clienteId: null, clienteNombre: "", profesionalId: null, 
 let dorsoClienteBusquedaTimeout = null;
 let dorsoProfesionalBusquedaTimeout = null;
 
+// Catálogo de familias (lindasylunaticas.product_family, ordenado por
+// sort) para el selector obligatorio al agendar una atención -se carga
+// una sola vez al iniciar la pantalla, no en cada apertura del form.
+let familiasDisponibles = [];
+
+async function cargarFamilias() {
+    try {
+        const response = await fetch(`${API_BASE}/ticket/families`, { headers: authHeadersM() });
+        if (response.status === 401) { window.location.href = "login.html"; return; }
+        const familias = await response.json();
+        familiasDisponibles = Array.isArray(familias) ? familias : [];
+    } catch (error) {
+        console.error("Error cargando familias:", error);
+        familiasDisponibles = [];
+    }
+}
+
+function poblarSelectFamilias() {
+    const select = document.getElementById("dorsoFamiliaSelect");
+    if (!select) return;
+
+    select.innerHTML = `<option value="">Selecciona una familia...</option>` +
+        familiasDisponibles.map(f => `<option value="${escapeHtmlM(f)}">${escapeHtmlM(f)}</option>`).join("");
+}
+
 // El ingreso de atención ocupa el ticket completo (tapa status y
 // número) en vez de vivir como un formulario angosto dentro del
 // dorso -se pidió así explícitamente para que, al ingresar varios
@@ -1210,6 +1241,7 @@ function abrirIngresoAtencion() {
 
     ingresoAbierto = true;
     ingreso.hidden = false;
+    poblarSelectFamilias();
     limpiarFormularioIngreso();
     ajustarAltoGiro();
 
@@ -1232,6 +1264,7 @@ function cerrarIngresoAtencion() {
 function limpiarFormularioIngreso() {
     dorsoLimpiarCliente();
     dorsoLimpiarProfesional();
+    document.getElementById("dorsoFamiliaSelect").value = "";
     document.getElementById("dorsoFechaInput").value = "";
     document.getElementById("dorsoHoraInput").value = "";
     dorsoActualizarBotonConfirmar();
@@ -1398,9 +1431,10 @@ async function eliminarAtencion(tpcId) {
 
 function dorsoActualizarBotonConfirmar() {
     const boton = document.getElementById("dorsoConfirmarBtn");
+    const familia = document.getElementById("dorsoFamiliaSelect").value;
     const fecha = document.getElementById("dorsoFechaInput").value;
     const hora = document.getElementById("dorsoHoraInput").value;
-    boton.disabled = !(dorsoSeleccion.clienteId && dorsoSeleccion.profesionalId && fecha && hora);
+    boton.disabled = !(dorsoSeleccion.clienteId && dorsoSeleccion.profesionalId && familia && fecha && hora);
 }
 
 function dorsoSeleccionarCliente(id, nombre) {
@@ -1544,9 +1578,10 @@ async function dorsoBuscarProfesionales(termino) {
 
 async function dorsoConfirmarAtencion() {
     const actual = ticketsDelDia[indiceActual];
+    const familia = document.getElementById("dorsoFamiliaSelect").value;
     const fecha = document.getElementById("dorsoFechaInput").value;
     const hora = document.getElementById("dorsoHoraInput").value;
-    if (!actual || !dorsoSeleccion.clienteId || !dorsoSeleccion.profesionalId || !fecha || !hora) return;
+    if (!actual || !dorsoSeleccion.clienteId || !dorsoSeleccion.profesionalId || !familia || !fecha || !hora) return;
 
     const bookingDate = `${fecha}T${hora}:00`;
 
@@ -1568,7 +1603,7 @@ async function dorsoConfirmarAtencion() {
             {
                 method: "POST",
                 headers: { ...authHeadersM(), "Content-Type": "application/json" },
-                body: JSON.stringify({ customer_id: Number(dorsoSeleccion.clienteId), booking_date: bookingDate })
+                body: JSON.stringify({ customer_id: Number(dorsoSeleccion.clienteId), booking_date: bookingDate, family: familia })
             }
         );
         if (respCliente.status === 401) { window.location.href = "login.html"; return; }
@@ -1669,6 +1704,11 @@ function inicializarDorsoAgregar() {
     });
 
     slot.addEventListener("change", (e) => {
+        if (e.target.matches("#dorsoFamiliaSelect")) {
+            dorsoActualizarBotonConfirmar();
+            return;
+        }
+
         if (!e.target.matches("#dorsoFechaInput") || !e.target.value) return;
 
         const inputHora = document.getElementById("dorsoHoraInput");
@@ -1751,6 +1791,7 @@ actualizarFechaCabeceraM();
 cargarFiltrosGuardadosM();
 aplicarParametrosURLSiCorresponde();
 construirChipsStatus();
+cargarFamilias();
 inicializarArrastreNumero();
 inicializarArrastreAtencionesLista();
 inicializarArrastreStatus();

@@ -227,6 +227,7 @@ async function cargarFilas(desde, hasta) {
                     clienta: c.customer_full_name || c.customer_nickname || "Sin clienta",
                     profesional: nombreProfesional,
                     estado: c.ticket_professional_customer_status,
+                    familia: c.ticket_professional_customer_family,
                 });
             });
         });
@@ -277,6 +278,7 @@ function construirFilaHTML(fila) {
                 <div class="chat-linea1">${escapeHtmlChat(fila.clienta)}</div>
                 <div class="chat-linea2">
                     <span class="chat-profesional">${escapeHtmlChat(fila.profesional)}</span>
+                    <span class="chat-familia">${escapeHtmlChat(fila.familia)}</span>
                     <span class="chat-hora">${formatearFechaHoraChat(fila.fecha)}</span>
                 </div>
             </div>
