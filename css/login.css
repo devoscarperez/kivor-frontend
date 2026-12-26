@@ -152,20 +152,22 @@ body {
     justify-content: center;
 
     background:
-        /* 👇 LUZ MODERNA (esto cambia TODO) */
+        /* Fondo neutro, sin color: el azul anterior competia de hue
+           con el verde fosforo de la CRT en vez de resaltarlo. Esta
+           luz blanca translucida muy tenue (resplandor de estudio,
+           no una fuente de color) es lo unico que se agrega encima
+           del degradado base. */
         radial-gradient(
-            circle at 50% 50%,
-            rgba(120, 180, 255, 0.45) 0%,
-            rgba(80, 140, 255, 0.25) 18%,
-            rgba(40, 90, 200, 0.12) 35%,
-            transparent 55%
+            circle at 50% 42%,
+            rgba(255, 255, 255, 0.05) 0%,
+            rgba(255, 255, 255, 0.02) 20%,
+            transparent 45%
         ),
 
-        /* 👇 base con identidad (menos negro muerto) */
         linear-gradient(
             180deg,
-            #1a2a3a 0%,
-            #0a1118 100%
+            #14161a 0%,
+            #050607 100%
         );
 }
 
