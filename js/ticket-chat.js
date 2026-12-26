@@ -233,12 +233,24 @@ async function cargarFilas(desde, hasta) {
         return filas;
     }));
 
-    return porTicket.flat().sort((a, b) => {
-        if (!a.fecha && !b.fecha) return 0;
-        if (!a.fecha) return 1;
-        if (!b.fecha) return -1;
-        return new Date(a.fecha) - new Date(b.fecha);
-    });
+    // El filtro de fecha anterior solo decide qué TICKETS consultar
+    // (un ticket entra a la lista si su cabecera o alguna de sus
+    // atenciones cae en el rango -ver el fix de date_field=booking en
+    // el backend); pero un ticket puede tener atenciones en varios
+    // días distintos. Sin este filtro, se mostraban TODAS las
+    // atenciones de esos tickets, no solo las del rango pedido.
+    return porTicket.flat()
+        .filter(f => fechaEnRangoChat(f.fecha, desde, hasta))
+        .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+}
+
+function fechaEnRangoChat(valor, desde, hasta) {
+    if (!valor) return false;
+    const fecha = new Date(valor);
+    if (isNaN(fecha.getTime())) return false;
+
+    const iso = fechaLocalISOChat(fecha);
+    return iso >= desde && iso <= hasta;
 }
 
 function filasFiltradasPorTexto(filas, textoLibre) {
