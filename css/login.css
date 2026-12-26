@@ -151,32 +151,13 @@ body {
     align-items: center;
     justify-content: center;
 
-    background:
-        /* Fondo neutro, sin color: el azul anterior competia de hue
-           con el verde fosforo de la CRT en vez de resaltarlo. Esta
-           luz blanca translucida muy tenue (resplandor de estudio,
-           no una fuente de color) es lo unico que se agrega encima
-           del degradado base.
-
-           .kivor-screen es #000000 puro y no tiene bisel propio (ver
-           .kivor-frame, transparent) -el monitor se define solo por
-           contraste de VALOR contra este fondo, no de color. Un fondo
-           demasiado oscuro (ver version anterior, #14161a->#050607)
-           diluye esa silueta: el verde se nota, pero el objeto-monitor
-           desaparece. Se sube la claridad del degradado para recuperar
-           esa separacion, sin reintroducir ningun color que compita. */
-        radial-gradient(
-            circle at 50% 42%,
-            rgba(255, 255, 255, 0.05) 0%,
-            rgba(255, 255, 255, 0.02) 20%,
-            transparent 45%
-        ),
-
-        linear-gradient(
-            180deg,
-            #3d4047 0%,
-            #1c1f24 100%
-        );
+    /* Negro plano, sin degradado ni resplandor propio: con el bias
+       lighting rojo-ember detras del monitor (ver .kivor-device), ese
+       halo ya define el contorno del dispositivo -no hace falta un
+       gris de fondo para lograr esa separacion. Las unicas fuentes de
+       luz en toda la pantalla quedan el rojo-ember y el verde fosforo
+       de la CRT. */
+    background: #000000;
 }
 
 /* =========================
