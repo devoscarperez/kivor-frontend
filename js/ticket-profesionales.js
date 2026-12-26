@@ -195,15 +195,22 @@ function renderProfesionales(lista) {
                     <span class="tpc-estado grupo-${grupoEstado}">${escapeHtml(textoEstado)}</span>
                     <button data-quitar-clienta="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}" aria-label="Quitar clienta">×</button>
                 </span>
-                <button class="ticket-booking" data-tpc-booking="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
-                    ${textoHora}
-                </button>
-                <button class="ticket-booking-end" data-tpc-booking-end="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
-                    Cambio de hora
-                </button>
-                <button class="ticket-booking-end" data-tpc-familia="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
-                    Familia: ${escapeHtml(c.ticket_professional_customer_family || "sin asignar")}
-                </button>
+                <div class="clienta-item-columnas">
+                    <div class="clienta-item-columna">
+                        <button class="ticket-booking" data-tpc-booking="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
+                            ${textoHora}
+                        </button>
+                        <button class="ticket-booking-end" data-tpc-booking-end="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
+                            Cambio de hora
+                        </button>
+                    </div>
+                    <div class="clienta-item-columna">
+                        <span class="clienta-item-valor">${escapeHtml(c.ticket_professional_customer_family || "sin asignar")}</span>
+                        <button class="ticket-booking-end" data-tpc-familia="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
+                            Cambio Familia
+                        </button>
+                    </div>
+                </div>
             </div>
         `;
         }).join("");
