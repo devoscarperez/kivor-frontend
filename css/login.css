@@ -798,9 +798,6 @@ CAmbio 1
     transform: translate(-50%, -50%) scale(0.85);
     pointer-events: none;
 }
-.kivor-marca.achicado #kivorWordCursor {
-    display: none;
-}
 
 /* Isotipo (la "K invertida" sola, ver KIVOR_Manual_Identidad_Visual):
    reemplaza a la marca completa en la esquina superior izquierda.
