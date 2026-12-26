@@ -1850,7 +1850,6 @@ actualizarFechaCabeceraM();
 cargarFiltrosGuardadosM();
 aplicarParametrosURLSiCorresponde();
 construirChipsStatus();
-cargarFamilias();
 inicializarArrastreNumero();
 inicializarArrastreAtencionesLista();
 inicializarArrastreStatus();
@@ -1867,15 +1866,26 @@ inicializarDorsoAgregar();
 // Al llegar con un ticket objetivo (ver aplicarParametrosURLSiCorresponde),
 // se salta a su posición recién cuando la lista ya está cargada -antes
 // de eso ticketsDelDia todavía está vacío.
-cargarTicketsDelDia().then(() => {
-    const objetivo = leerTicketObjetivoURL();
-    if (!objetivo) return;
+// cargarFamilias() va encadenado ANTES de cargarTicketsDelDia() (no
+// en paralelo, ver llamada suelta más arriba que había antes): esta
+// última dispara cargarAtenciones() -> renderDorso(), que arma el
+// selector de familia de cada atención con familiasDisponibles en
+// ese instante. Si /ticket/families todavía no respondía (carrera de
+// red, muy probable en producción), el selector quedaba armado vacío
+// para siempre -no se reconstruye solo después. Encadenar en vez de
+// lanzar ambas sueltas garantiza que las familias ya estén cargadas
+// antes de que exista la primera atención que dibujar.
+cargarFamilias().then(() => {
+    cargarTicketsDelDia().then(() => {
+        const objetivo = leerTicketObjetivoURL();
+        if (!objetivo) return;
 
-    const indice = ticketsDelDia.findIndex(t => String(t.ticket_id) === String(objetivo.ticketId));
-    if (indice >= 0 && indice !== indiceActual) {
-        indiceActual = indice;
-        renderActual();
-    }
+        const indice = ticketsDelDia.findIndex(t => String(t.ticket_id) === String(objetivo.ticketId));
+        if (indice >= 0 && indice !== indiceActual) {
+            indiceActual = indice;
+            renderActual();
+        }
+    });
 });
 
 window.addEventListener("resize", ajustarNumeroTicket);
