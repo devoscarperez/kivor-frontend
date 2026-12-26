@@ -229,21 +229,43 @@ Cambio 1
     filter: drop-shadow(0 0 10.4px rgba(168, 255, 158, 0.45));
 }
 
-/* La palabra y el cursor final parpadean juntos, a diferencia del
-   cursor de espera anterior (que parpadeaba solo, separado de la
-   marca). */
-.kivor-blink {
-    animation: kivorWordBlink 3.4s infinite;
+/* Barrido de linterna: un foco de luz radial (ver <mask> y
+   <radialGradient> en login.html) recorre el logo de izquierda a
+   derecha. Se anima cx (posicion horizontal del centro del foco) en
+   vez de animar una posicion CSS, porque el foco vive dentro de una
+   <mask> en coordenadas del viewBox -transform/translate ahi no da
+   el control de posicion absoluta que da animar cx directamente.
+
+   Ciclo de 6s = 5s de recorrido (0% a 83.333%) + 1s a oscuras
+   (83.333% a 100%, el foco ya quedo fuera del viewBox a la derecha).
+   El salto de 100% (fuera por la derecha) a 0% (fuera por la
+   izquierda) es invisible: ambos extremos ya estan completamente a
+   oscuras, asi que el loop no se nota como un corte. */
+/* Escopado a .kivor-boot.visible (no a .kivor-flashlight-beam solo):
+   la animacion arranca recien cuando login.js agrega esa clase
+   (typeBoot), no desde que carga la pagina -si no, para cuando el
+   logo se revela (la secuencia de encendido tarda ~3s) el barrido ya
+   llevaria varios segundos corriendo a mitad de camino. Antes de eso
+   la elipse queda en su cx="-170" estatico (fuera del viewBox,
+   oscuro), que es exactamente el estado inicial que se quiere. */
+.kivor-boot.visible .kivor-flashlight-beam {
+    animation: kivorFlashlightSweep 6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
-@keyframes kivorWordBlink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
+@keyframes kivorFlashlightSweep {
+    0% { cx: -170; }
+    83.333% { cx: 855; }
+    100% { cx: 855; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .kivor-blink {
+    .kivor-flashlight-beam {
         animation: none;
+    }
+    /* Sin el barrido no hay forma de revelar el logo -se muestra
+       completo y fijo, igual que antes hacia .kivor-blink en reposo. */
+    .kivor-phosphor {
+        mask: none;
     }
 }
 
