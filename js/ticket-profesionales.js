@@ -30,7 +30,6 @@ const STATUS_ES_TP = {
 // selector obligatorio al agregar una clienta a una profesional -se
 // carga una sola vez al iniciar la pantalla.
 let familiasDisponiblesTp = [];
-let pendienteAgregarClienta = null;
 
 async function cargarFamiliasTp() {
     try {
@@ -202,6 +201,9 @@ function renderProfesionales(lista) {
                 <button class="ticket-booking-end" data-tpc-booking-end="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
                     Cambio de hora
                 </button>
+                <button class="ticket-booking-end" data-tpc-familia="${c.ticket_professional_customer_id}" data-tp-id="${p.ticket_professional_id}">
+                    Familia: ${escapeHtml(c.ticket_professional_customer_family || "sin asignar")}
+                </button>
             </div>
         `;
         }).join("");
@@ -234,7 +236,23 @@ function renderProfesionales(lista) {
     contenedor.querySelectorAll("[data-agregar-clienta]").forEach(btn => {
         const ticketProfessionalId = Number(btn.dataset.agregarClienta);
         btn.addEventListener("click", () => {
-            abrirSelectorClienta((clienta) => abrirPopupFamilia(ticketProfessionalId, clienta));
+            abrirSelectorClienta((clienta) => abrirPopupFamilia({ modo: "agregar", ticketProfessionalId, clienta }, null));
+        });
+    });
+
+    contenedor.querySelectorAll("[data-tpc-familia]").forEach(btn => {
+        const ticketProfessionalCustomerId = Number(btn.dataset.tpcFamilia);
+        const ticketProfessionalId = Number(btn.dataset.tpId);
+        btn.addEventListener("click", () => {
+            const profesional = profesionalesActuales.find(p => p.ticket_professional_id === ticketProfessionalId);
+            const clienta = profesional
+                ? profesional.customers.find(c => c.ticket_professional_customer_id === ticketProfessionalCustomerId)
+                : null;
+
+            abrirPopupFamilia(
+                { modo: "editar", ticketProfessionalId, ticketProfessionalCustomerId },
+                clienta ? clienta.ticket_professional_customer_family : null
+            );
         });
     });
 
@@ -352,20 +370,32 @@ async function usarTitular(ticketProfessionalId) {
         return;
     }
 
-    abrirPopupFamilia(ticketProfessionalId, { customer_id: ticketActual.ticket_customer_id });
+    abrirPopupFamilia(
+        { modo: "agregar", ticketProfessionalId, clienta: { customer_id: ticketActual.ticket_customer_id } },
+        null
+    );
 }
 
-// La familia (igual que en ticketm.html) se pide en un paso aparte,
-// después de elegir la clienta -así tanto "+ Agregar clienta" como
-// "Usar titular" pasan por el mismo modal antes de confirmar el alta.
-function abrirPopupFamilia(ticketProfessionalId, clienta) {
-    pendienteAgregarClienta = { ticketProfessionalId, clienta };
+// El mismo modal sirve para dos cosas: elegir la familia al agregar
+// una atención nueva ("agregar"), y corregir la familia de una ya
+// existente ("editar") -antes esto último no se podía hacer en
+// absoluto, la familia quedaba invisible y fija una vez elegida.
+// contexto trae lo que hace falta para cada modo; familiaActual
+// precarga el <select> cuando se abre para editar (en "agregar"
+// siempre es null, no hay nada que precargar todavía).
+let contextoFamiliaModal = null;
+
+function abrirPopupFamilia(contexto, familiaActual) {
+    contextoFamiliaModal = contexto;
 
     const select = document.getElementById("familiaSelector");
     select.innerHTML = `<option value="">Selecciona una familia...</option>` +
-        familiasDisponiblesTp.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
-    select.value = "";
-    document.getElementById("familiaGuardar").disabled = true;
+        familiasDisponiblesTp.map(f => {
+            const marcada = f === familiaActual ? " selected" : "";
+            return `<option value="${escapeHtml(f)}"${marcada}>${escapeHtml(f)}</option>`;
+        }).join("");
+    select.value = familiaActual || "";
+    document.getElementById("familiaGuardar").disabled = !familiaActual;
 
     document.getElementById("familiaModal").classList.add("activa");
     document.body.style.overflow = "hidden";
@@ -374,18 +404,53 @@ function abrirPopupFamilia(ticketProfessionalId, clienta) {
 function cerrarPopupFamilia() {
     document.getElementById("familiaModal").classList.remove("activa");
     document.body.style.overflow = "";
-    pendienteAgregarClienta = null;
+    contextoFamiliaModal = null;
 }
 
-async function confirmarFamiliaYAgregar() {
-    if (!pendienteAgregarClienta) return;
+async function confirmarFamilia() {
+    if (!contextoFamiliaModal) return;
 
     const family = document.getElementById("familiaSelector").value;
     if (!family) return;
 
-    const { ticketProfessionalId, clienta } = pendienteAgregarClienta;
+    const contexto = contextoFamiliaModal;
     cerrarPopupFamilia();
-    await agregarClienta(ticketProfessionalId, clienta, family);
+
+    if (contexto.modo === "agregar") {
+        await agregarClienta(contexto.ticketProfessionalId, contexto.clienta, family);
+    } else {
+        await editarFamilia(contexto.ticketProfessionalId, contexto.ticketProfessionalCustomerId, family);
+    }
+}
+
+async function editarFamilia(ticketProfessionalId, ticketProfessionalCustomerId, family) {
+    try {
+        const response = await fetch(
+            `${API_BASE}/ticket/${TICKET_ID}/professionals/${ticketProfessionalId}/customers/${ticketProfessionalCustomerId}/family`,
+            {
+                method: "PATCH",
+                headers: { ...authHeaders(), "Content-Type": "application/json" },
+                body: JSON.stringify({ family })
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!response.ok) {
+            const mensaje = await extraerMensajeError(response, "No se pudo actualizar la familia.");
+            throw new Error(mensaje);
+        }
+
+        await cargarProfesionales();
+        mostrarToast("Familia actualizada");
+
+    } catch (error) {
+        console.error("Error actualizando familia:", error);
+        mostrarToast(error.message || "No se pudo actualizar la familia.", true);
+    }
 }
 
 async function quitarClienta(ticketProfessionalId, ticketProfessionalCustomerId) {
@@ -759,7 +824,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("familiaSelector").addEventListener("change", (e) => {
         document.getElementById("familiaGuardar").disabled = !e.target.value;
     });
-    document.getElementById("familiaGuardar").addEventListener("click", confirmarFamiliaYAgregar);
+    document.getElementById("familiaGuardar").addEventListener("click", confirmarFamilia);
 
     document.getElementById("btnAgregarProfesional").addEventListener("click", () => {
         abrirSelectorProfesionales((profesional) => agregarProfesional(profesional));
