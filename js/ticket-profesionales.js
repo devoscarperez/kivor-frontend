@@ -287,6 +287,13 @@ function renderProfesionales(lista) {
 }
 
 async function agregarProfesional(profesional) {
+    // El backend hace upsert (ON CONFLICT ... DO UPDATE): si la
+    // profesional ya estaba en el ticket, no se crea un bloque nuevo
+    // ni cambia nada -pero antes igual se mostraba "agregada", dando
+    // a entender que pasó algo que en realidad no pasó. Se guarda si
+    // ya estaba ANTES de la petición para elegir el mensaje correcto.
+    const yaEstaba = profesionalesActuales.some(p => p.professional_id === profesional.professional_id);
+
     try {
         const response = await fetch(`${API_BASE}/ticket/${TICKET_ID}/professionals`, {
             method: "POST",
@@ -305,7 +312,9 @@ async function agregarProfesional(profesional) {
         }
 
         await cargarProfesionales();
-        mostrarToast(`${profesional.professional_name || profesional.professional_nickname} agregada`);
+
+        const nombre = profesional.professional_name || profesional.professional_nickname;
+        mostrarToast(yaEstaba ? `${nombre} ya estaba en este ticket` : `${nombre} agregada`);
 
     } catch (error) {
         console.error("Error agregando profesional:", error);
