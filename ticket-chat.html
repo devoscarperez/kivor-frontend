@@ -11,12 +11,6 @@
 
 <div class="app-chat">
 
-    <header class="chat-topbar">
-        <button class="chat-icon-btn" onclick="goMenu()" aria-label="Volver al menú">←</button>
-        <h1 class="chat-titulo">Tickets</h1>
-        <span class="chat-icon-btn-spacer" aria-hidden="true"></span>
-    </header>
-
     <div class="chat-buscador-wrap">
         <input
             type="text"
@@ -36,10 +30,6 @@
 <script>
 const token = sessionStorage.getItem("access_token");
 if (!token) window.location.href = "login.html";
-
-function goMenu() {
-    window.location.href = "cubo.html";
-}
 </script>
 
 <script src="js/api.js"></script>

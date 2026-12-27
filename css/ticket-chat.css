@@ -15,38 +15,11 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
 
-.chat-topbar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:calc(env(safe-area-inset-top) + 12px) 12px 4px;
-}
-.chat-icon-btn{
-    width:var(--touch-target-min);
-    height:var(--touch-target-min);
-    border:none;
-    background:none;
-    color:var(--color-text-primary);
-    font-size:20px;
-    line-height:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
-.chat-icon-btn:active{opacity:.6}
-.chat-icon-btn-spacer{width:var(--touch-target-min)}
-.chat-titulo{
-    flex:1;
-    margin:0;
-    text-align:center;
-    font-size:18px;
-    font-weight:600;
-    color:var(--color-text-primary);
-}
-
+/* Sin barra superior (antes flecha "volver" + título "Tickets", poco
+   útiles acá): el buscador toma el padding-top que la barra reservaba
+   para el notch/status bar del celular. */
 .chat-buscador-wrap{
-    padding:8px 12px 10px;
+    padding:calc(env(safe-area-inset-top) + 12px) 12px 10px;
 }
 .chat-buscador-input{
     width:100%;
