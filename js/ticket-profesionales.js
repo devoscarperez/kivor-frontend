@@ -311,10 +311,25 @@ async function agregarProfesional(profesional) {
             throw new Error(mensaje);
         }
 
+        const datos = await response.json();
         await cargarProfesionales();
 
         const nombre = profesional.professional_name || profesional.professional_nickname;
-        mostrarToast(yaEstaba ? `${nombre} ya estaba en este ticket` : `${nombre} agregada`);
+
+        if (yaEstaba) {
+            // Si ya estaba, seleccionarla de nuevo no tiene nada más que
+            // hacer por sí solo -el usuario casi siempre la busca porque
+            // quiere agendarle una atención nueva. Se sigue el flujo
+            // directo a elegir clienta (y después familia/fecha/hora)
+            // para esa misma profesional, en vez de dejarlo solo con el
+            // aviso y sin poder continuar.
+            mostrarToast(`${nombre} ya estaba en este ticket`);
+            abrirSelectorClienta((clienta) =>
+                abrirPopupFamilia({ modo: "agregar", ticketProfessionalId: datos.ticket_professional_id, clienta }, null)
+            );
+        } else {
+            mostrarToast(`${nombre} agregada`);
+        }
 
     } catch (error) {
         console.error("Error agregando profesional:", error);
