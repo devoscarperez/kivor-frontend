@@ -1,15 +1,17 @@
 /* =========================
-   Ingreso de Servicios — reutiliza app-sp/topbar-sp/contenido-scroll
-   de servicios-profesional.css (misma paleta y tarjeta). Aca solo se
-   agrega lo especifico de mostrar UNA atencion con pie de pagina fijo.
+   Ingreso de Servicios — reutiliza app-sp/contenido-scroll de
+   servicios-profesional.css (misma paleta y tarjeta), sin cabecera:
+   la pantalla solo muestra los servicios registrados de la atencion
+   y el pie fijo para agregar mas.
 ========================= */
 
 .contenido-scroll{
+    padding-top: calc(env(safe-area-inset-top) + 12px);
     padding-bottom: 84px; /* deja espacio para que el pie fijo no tape el ultimo servicio */
 }
 
 .is-tarjeta{
-    margin: 12px;
+    margin: 0 12px;
     background: var(--color-surface);
     border-radius: var(--radius-default);
     box-shadow: var(--shadow-soft);
@@ -19,29 +21,6 @@
 
 .is-tarjeta.hidden{
     display: none;
-}
-
-.is-header{
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.is-clienta{
-    font-weight: 700;
-    font-size: 16px;
-    color: var(--color-text-primary);
-}
-
-.is-meta{
-    font-size: 16px;
-    color: var(--color-text-secondary);
-}
-
-.is-lista-servicios{
-    margin-top: 10px;
 }
 
 /* Linea entre servicios, igual que entre filas de ticket-chat.css

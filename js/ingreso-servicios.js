@@ -45,12 +45,6 @@ async function extraerMensajeError(response, mensajePorDefecto) {
     }
 }
 
-function horaLocalHHMM(fecha) {
-    const horas = String(fecha.getHours()).padStart(2, "0");
-    const minutos = String(fecha.getMinutes()).padStart(2, "0");
-    return `${horas}:${minutos}`;
-}
-
 function formatearPrecio(valor) {
     const numero = Math.round(Number(valor) || 0);
     return `$${numero.toLocaleString("es-CL")}`;
@@ -99,14 +93,6 @@ function renderAtencion(item) {
 
     vacia.classList.add("hidden");
     tarjeta.classList.remove("hidden");
-
-    const nombre = item.customer_full_name || item.customer_nickname || "(sin nombre)";
-    const hora = item.ticket_professional_customer_booking_date
-        ? horaLocalHHMM(new Date(item.ticket_professional_customer_booking_date))
-        : "-";
-
-    document.getElementById("isClienta").textContent = nombre;
-    document.getElementById("isMeta").textContent = `${hora} · Ticket #${item.ticket_id}`;
 
     // Solo se puede ingresar/quitar servicios mientras la atencion
     // esta Iniciada -en cualquier otro estado queda de solo lectura.
@@ -510,7 +496,6 @@ async function agregarServicio() {
 document.addEventListener("DOMContentLoaded", () => {
     cargarYRenderizar();
 
-    document.getElementById("btnRefrescarIs").addEventListener("click", cargarYRenderizar);
     document.getElementById("btnAgregarServicioIs").addEventListener("click", abrirPopupServicio);
 
     document.getElementById("servicioClose").addEventListener("click", cerrarPopupServicio);
