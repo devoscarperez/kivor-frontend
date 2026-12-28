@@ -88,8 +88,10 @@ function construirFilaHTMLChatP(item) {
     const familia = item.ticket_professional_customer_family || "";
     const hora = formatearHoraChatP(item.ticket_professional_customer_booking_date);
 
+    const navegable = estado === "Started";
+
     return `
-        <div class="chat-fila"
+        <div class="chat-fila${navegable ? " chat-fila-navegable" : ""}"
              data-tpc-id="${item.ticket_professional_customer_id}"
              data-ticket-id="${item.ticket_id}"
              data-ticket-professional-id="${item.ticket_professional_id}">
@@ -225,5 +227,28 @@ function inicializarClicAvatarChatP() {
     });
 }
 
+// Clic en el resto de la fila (no en el circulo de estado): entra a
+// ingreso de servicios, solo disponible mientras la atencion esta
+// Iniciada (unico estado en que se pueden cargar servicios).
+function inicializarClicFilaChatP() {
+    document.getElementById("chatLista").addEventListener("click", (e) => {
+        if (e.target.closest(".chat-avatar")) return;
+
+        const fila = e.target.closest(".chat-fila");
+        if (!fila) return;
+
+        const avatar = fila.querySelector(".chat-avatar");
+        if (!avatar || avatar.dataset.estado !== "Started") return;
+
+        const params = new URLSearchParams();
+        params.append("ticket_id", fila.dataset.ticketId);
+        params.append("tp_id", fila.dataset.ticketProfessionalId);
+        params.append("tpc_id", fila.dataset.tpcId);
+
+        window.location.href = `ingreso-servicios.html?${params.toString()}`;
+    });
+}
+
 inicializarClicAvatarChatP();
+inicializarClicFilaChatP();
 cargarYRenderizarChatP();

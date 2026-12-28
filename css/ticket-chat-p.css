@@ -8,6 +8,12 @@
     cursor:pointer;
 }
 
+/* Fila de una atencion Iniciada: el resto de la fila (fuera del
+   circulo de estado) navega a ingreso-servicios.html. */
+.chat-fila-navegable{
+    cursor:pointer;
+}
+
 /* Primer tap: arma el cambio de estado, a la espera del segundo tap
    que confirma. Se desarma solo despues de ARMADO_TIMEOUT_MS. */
 .chat-avatar-armado{

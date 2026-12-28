@@ -1,0 +1,83 @@
+/* =========================
+   Ingreso de Servicios — reutiliza app-sp/topbar-sp/contenido-scroll
+   de servicios-profesional.css (misma paleta y tarjeta). Aca solo se
+   agrega lo especifico de mostrar UNA atencion con pie de pagina fijo.
+========================= */
+
+.contenido-scroll{
+    padding-bottom: 84px; /* deja espacio para que el pie fijo no tape el ultimo servicio */
+}
+
+.is-tarjeta{
+    margin: 12px;
+    background: var(--color-surface);
+    border-radius: var(--radius-default);
+    box-shadow: var(--shadow-soft);
+    border-left: 6px solid var(--color-primary);
+    padding: 14px 16px;
+}
+
+.is-tarjeta.hidden{
+    display: none;
+}
+
+.is-header{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.is-clienta{
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--color-text-primary);
+}
+
+.is-meta{
+    font-size: 16px;
+    color: var(--color-text-secondary);
+}
+
+.is-lista-servicios{
+    margin-top: 10px;
+}
+
+/* Linea entre servicios, igual que entre filas de ticket-chat.css
+   (.chat-fila{border-bottom:...}): separador bajo cada servicio,
+   incluido el ultimo. */
+.is-servicio-linea{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    font-size: 16px;
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-border-default);
+}
+
+.is-servicio-linea > span:first-child{
+    flex: 1;
+}
+
+.is-pie{
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px);
+    background: var(--color-surface);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 10;
+}
+
+.is-pie .btn-nuevo-ticket{
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+}
+
+.is-pie .btn-nuevo-ticket:disabled{
+    opacity: 0.5;
+}
