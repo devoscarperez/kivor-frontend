@@ -1,12 +1,19 @@
 /* =========================
    Ingreso de Servicios — reutiliza app-sp/contenido-scroll de
-   servicios-profesional.css (misma paleta y tarjeta), sin cabecera:
-   la pantalla solo muestra los servicios registrados de la atencion
-   y el pie fijo para agregar mas.
+   servicios-profesional.css (misma paleta y tarjeta). Sin barra de
+   navegacion (sin boton volver/titulo/refresh): el unico dato de
+   cabecera es el nombre de la clienta de la atencion.
 ========================= */
 
+.is-clienta-cabecera{
+    flex-shrink: 0;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px 10px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--color-text-primary);
+}
+
 .contenido-scroll{
-    padding-top: calc(env(safe-area-inset-top) + 12px);
     padding-bottom: 84px; /* deja espacio para que el pie fijo no tape el ultimo servicio */
 }
 

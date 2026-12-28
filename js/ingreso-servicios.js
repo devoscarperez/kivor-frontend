@@ -83,16 +83,20 @@ function renderAtencion(item) {
     const tarjeta = document.getElementById("isTarjeta");
     const vacia = document.getElementById("isVacia");
     const btnAgregar = document.getElementById("btnAgregarServicioIs");
+    const isClienta = document.getElementById("isClienta");
 
     if (!item) {
         tarjeta.classList.add("hidden");
         vacia.classList.remove("hidden");
         btnAgregar.disabled = true;
+        isClienta.textContent = "";
         return;
     }
 
     vacia.classList.add("hidden");
     tarjeta.classList.remove("hidden");
+
+    isClienta.textContent = item.customer_full_name || item.customer_nickname || "(sin nombre)";
 
     // Solo se puede ingresar/quitar servicios mientras la atencion
     // esta Iniciada -en cualquier otro estado queda de solo lectura.
