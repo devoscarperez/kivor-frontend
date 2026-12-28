@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mis Atenciones</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/ticket-chat.css">
+<link rel="stylesheet" href="css/ticket-chat-p.css">
+</head>
+<body>
+
+<div class="app-chat">
+    <main class="chat-lista" id="chatLista">
+        <div class="chat-vacio">Cargando...</div>
+    </main>
+</div>
+
+<div id="toastChatP" class="toast"></div>
+
+<script>
+const token = sessionStorage.getItem("access_token");
+if (!token) window.location.href = "login.html";
+</script>
+
+<script src="js/api.js"></script>
+<script src="js/ticket-chat-p.js"></script>
+
+</body>
+</html>
